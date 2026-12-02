@@ -247,7 +247,7 @@
         </div>
         <div id=ContextContainer><a id=ContextButton>≡</a><br>
             <div id=ContextMenu style=display:none>
-                <input id=ID_SavegamesImport accept=application/zip onchange=onSavegamesImport(this) style=display:none type=file>
+                <input id=ID_SavegamesImport accept=".zip,.save,application/zip,application/octet-stream" onchange=onSavegamesImport(this) style=display:none type=file>
                 <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Import Saves</a>
                 <a href=javascript:onSavegamesExport();>Export Saves</a>
                 <a href=javascript:showFileSystem();>Explore Filesystem</a>
@@ -278,10 +278,24 @@
             if (!input.files || !input.files.length) { return; }
             var reader = new FileReader();
             reader.onload = function (e) {
+              var bytes = new Uint8Array(e.target.result);
+              var isZip = bytes.length > 1 && bytes[0] === 0x50 && bytes[1] === 0x4b;
               try {
-                FS.writeFile('savegames.zip', new Uint8Array(e.target.result));
+                FS.writeFile(isZip ? 'savegames.zip' : 'imported.save', bytes);
               } catch (err) {
-                printMessage('Could not read the save archive: ' + err.message);
+                printMessage('Could not read the save file: ' + err.message);
+                return;
+              }
+              if (!isZip) {
+                var fname = (input.files[0] && input.files[0].name) || 'imported.save';
+                if (!/\.save$/.test(fname)) { fname += '.save'; }
+                var single = 'import shutil, os, renpy\nshutil.copyfile("imported.save", os.path.join(renpy.config.savedir, ' + JSON.stringify(fname) + '))\nrenpy.loadsave.location.scan()';
+                renpy_exec(single).then(function () {
+                  FS.syncfs(false, function (err) {
+                    if (err) { printMessage('Save imported, but writing it to browser storage failed: ' + err.message); return; }
+                    printMessage('Save imported successfully.');
+                  });
+                }).catch(function (e3) { printMessage("Couldn't import the save: " + e3.message); });
                 return;
               }
               var py = [
