@@ -270,7 +270,60 @@
                     updateViaCache: "all"
                 }))
         </script>
-        <script>window.gameZipURL = "https://media.base44.com/files/public/6b0ee11b39fb973bb5f72b66/12c51a43ae4c02db35dc492d7c4f16c2_game_v4.zip";</script>
+
+        <script>
+        /* Robust save import: accepts a zip whose saves sit at the root or inside a single top-level folder. */
+        window.__ugsImportSaves = function (input) {
+          try {
+            if (!input.files || !input.files.length) { return; }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+              try {
+                FS.writeFile('savegames.zip', new Uint8Array(e.target.result));
+              } catch (err) {
+                printMessage('Could not read the save archive: ' + err.message);
+                return;
+              }
+              var py = [
+                "import zipfile, os, renpy",
+                "_z = zipfile.ZipFile('savegames.zip')",
+                "_names = [n for n in _z.namelist() if not n.endswith('/')]",
+                "_tops = set([n.split('/')[0] for n in _names])",
+                "_strip = (len(_tops) == 1 and all(('/' in n) for n in _names))",
+                "_d = renpy.config.savedir",
+                "for _n in _names:",
+                "    _rel = _n.split('/', 1)[1] if _strip else _n",
+                "    _tgt = os.path.join(_d, _rel)",
+                "    _p = os.path.dirname(_tgt)",
+                "    if _p and not os.path.isdir(_p):",
+                "        os.makedirs(_p)",
+                "    _f = open(_tgt, 'wb')",
+                "    _f.write(_z.read(_n))",
+                "    _f.close()",
+                "_z.close()",
+                "renpy.loadsave.location.scan()"
+              ].join("\n");
+              renpy_exec(py).then(function () {
+                FS.syncfs(false, function (err) {
+                  if (err) { printMessage('Saves imported, but saving them to browser storage failed: ' + err.message); return; }
+                  printMessage('Saves imported successfully.');
+                });
+              }).catch(function () {
+                renpy_exec('result = renpy.savelocation.unzip_saves()').then(function () {
+                  FS.syncfs(false, function () {
+                    renpy_exec('renpy.loadsave.location.scan()');
+                    printMessage('Saves imported.');
+                  });
+                }).catch(function (e2) { printMessage("Couldn't import the saves: " + e2.message); });
+              });
+            };
+            reader.readAsArrayBuffer(input.files[0]);
+          } finally {
+            input.value = '';
+          }
+        };
+        </script>
+        <script>window.gameZipURL = "https://media.base44.com/files/public/6b0ee11b39fb973bb5f72b66/18ec9a32c946e3a0afd4384f91e4e919_game_v5.zip";</script>
         <script>
             var listener = function() {
                 var element = document.getElementById("canvas");
@@ -283,6 +336,7 @@
                 scriptMain.src = "renpy.js";
                 scriptMain.async = true;
 
+                scriptPre.onload = function () { window.onSavegamesImport = window.__ugsImportSaves; };
                 document.body.appendChild(scriptPre);
                 document.body.appendChild(scriptMain);
 
