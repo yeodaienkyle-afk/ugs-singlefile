@@ -3585,18 +3585,7 @@ const lower = file.toLowerCase();
           // Try our own copy first (works when self-hosted, or once the
           // GitHub account is publicly visible again), then fall back to
           // live mirrors so games always load.
-          // Pages publishes can stall, so a few games are pinned to a versioned
-          // copy served straight from the CDN instead of the site root.
-          const REMOTE_PAGES = {
-            "cldokidokiliteratureclub": "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/cldokidokiliteratureclub-v6.html",
-          };
-
-          const remote = REMOTE_PAGES[String(file).replace(/\.html?$/i, "")];
-
-          const sources = remote ? [
-            `${remote}?t=${cacheBust}`,
-            `UGS-Files/${encoded}?t=${cacheBust}`,
-          ] : [
+          const sources = [
             `UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@9a5024107dc8ffff4091f726f7f60ff7d9d335df/UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.statically.io/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
