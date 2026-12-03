@@ -1070,21 +1070,426 @@ var UG = (function () {
 <script>
 (function () {
     var t = Date.now();
-    var srcs = [
-        "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/entertainment.js?v=" + t,
-        "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/entertainment.js?v=" + t,
-        "https://cdn.statically.io/gh/yeodaienkyle-afk/ugs-singlefile/main/entertainment.js?v=" + t
-    ];
-    var i = 0;
-    function load() {
-        if (i >= srcs.length) return;
-        var s = document.createElement("script");
-        s.src = srcs[i++];
-        s.onerror = load;
-        document.head.appendChild(s);
-    }
-    load();
+    var s = document.createElement("script");
+    s.src = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/entertainment.js?v=" + t;
+    s.onerror = function () {
+        s.onerror = function () { s.onerror = null; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/entertainment.js?t=" + t; };
+        s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/entertainment.js?v=" + t;
+    };
+    document.body.appendChild(s);
 })();
+<\/script>
+
+<script>
+(function () {
+    var tries = 0;
+    var timer = setInterval(function () {
+        if (++tries > 40) { clearInterval(timer); return; }
+        var container = document.getElementById("sections-container");
+        var firstBtn = document.querySelector(".letter-section .buttons-container input[type=button]");
+        if (!container || !firstBtn) return;
+        clearInterval(timer);
+        if ((firstBtn.value || "").trim().toLowerCase() === "credits") return;
+        var zero = document.getElementById("section-0");
+        if (!zero) {
+            var firstSection = document.querySelector(".letter-section");
+            if (!firstSection) return;
+            zero = document.createElement("div");
+            zero.className = "letter-section";
+            zero.id = "section-0";
+            var hdr = document.createElement("div");
+            hdr.className = "letter-header";
+            hdr.textContent = "0";
+            zero.appendChild(hdr);
+            var bc = document.createElement("div");
+            bc.className = "buttons-container";
+            zero.appendChild(bc);
+            container.insertBefore(zero, firstSection);
+        }
+        var buttons = zero.querySelector(".buttons-container") || zero.appendChild(Object.assign(document.createElement("div"), { className: "buttons-container" }));
+        if (document.querySelector("#section-0 input[value=credits]")) return;
+        var btn = document.createElement("input");
+        btn.type = "button"; btn.value = "credits";
+        btn.onclick = function () {
+            var w = window.open("about:blank", "_blank");
+            if (!w) { alert("allow popups"); return; }
+            w.document.write("<p>Loading credits...</p>");
+            w.document.close();
+            fetch("https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile/UGS-Files/credits.html?t=" + Date.now())
+                .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+                .then(function (t) { w.document.open(); w.document.write(t); w.document.close(); })
+                .catch(function () { w.document.open(); w.document.write("<p>Could not load credits.</p>"); w.document.close(); });
+        };
+        buttons.insertBefore(btn, buttons.firstChild);
+    }, 400);
+})();
+<\/script>
+
+<div id="cursor-orb"></div>
+<script>
+(function () {
+    var orb = document.getElementById("cursor-orb");
+    if (!orb) return;
+    var x = -100, y = -100, need = false, scale = 1, scaleTo = 1;
+    function paint() {
+        need = false;
+        scale += (scaleTo - scale) * 0.3;
+        if (Math.abs(scaleTo - scale) > 0.01) need = true;
+        orb.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + scale.toFixed(2) + ")";
+        if (need) requestAnimationFrame(paint);
+    }
+    document.addEventListener("pointermove", function (e) { x = e.clientX; y = e.clientY; if (!need) { need = true; requestAnimationFrame(paint); } }, { passive: true });
+    document.addEventListener("pointerover", function (e) {
+        scaleTo = (e.target.closest && e.target.closest("button, a, .nav-card, .gcard, .pinbtn, input[type=button]")) ? 1.5 : 1;
+        if (!need) { need = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+})();
+<\/script>
+<style>
+#ugs-auth{position:fixed;left:12px;bottom:12px;z-index:99998;border:0;border-radius:999px;padding:9px 15px;font:600 12px system-ui,sans-serif;background:rgba(20,20,24,.92);color:#eee;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#ugs-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:99999}
+#ugs-modal.on{display:grid}
+.ugs-card{background:#17171c;color:#eee;border:1px solid #2c2c34;border-radius:14px;padding:16px;width:min(330px,92vw);font:13px/1.35 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.ugs-card h3{margin:0 0 10px;font-size:15px;font-weight:600}
+.ugs-card input{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:8px;border:1px solid #33333d;background:#101014;color:#eee;font:13px system-ui,sans-serif}
+.ugs-row{display:flex;gap:8px;margin-top:6px}
+.ugs-row button{flex:1;padding:9px;border:0;border-radius:8px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.ugs-go{background:#2f7d32;color:#fff}
+.ugs-alt{background:#2a2a33;color:#ddd}
+.ugs-msg{min-height:15px;margin-top:8px;color:#ff9a9a;font-size:12px}
+.ugs-note{color:#8e8e9a;font-size:11px;margin-top:8px;line-height:1.45}
+</style>
+<button id="ugs-auth">Sign in to save</button>
+<div id="ugs-modal"><div class="ugs-card">
+<h3 id="ugs-title">Sign in</h3>
+<input id="ugs-user" placeholder="username" autocomplete="username" spellcheck="false">
+<input id="ugs-pass" type="password" placeholder="password" autocomplete="current-password">
+<div class="ugs-row"><button id="ugs-go" class="ugs-go">Sign in</button><button id="ugs-cancel" class="ugs-alt">Cancel</button></div>
+<div class="ugs-row"><button id="ugs-switch" class="ugs-alt">Create an account instead</button></div>
+<div class="ugs-msg" id="ugs-msg"></div>
+<div class="ugs-note">Prefer no account? Just keep playing, you simply won't get cloud saves. Passwords are hashed with salted PBKDF2-SHA256 on the server and never stored in plain text.</div>
+</div></div>
+<script>
+(function () {
+  var API = "https://superagent-49ac7abc.base44.app/functions/ugsAccount";
+  window.__UGS_API = API;
+  var pill = document.getElementById("ugs-auth"), modal = document.getElementById("ugs-modal"),
+      title = document.getElementById("ugs-title"), user = document.getElementById("ugs-user"),
+      pass = document.getElementById("ugs-pass"), go = document.getElementById("ugs-go"),
+      cancel = document.getElementById("ugs-cancel"), swap = document.getElementById("ugs-switch"),
+      msg = document.getElementById("ugs-msg");
+  if (!pill || !modal) return;
+  var mode = "login";
+
+  /* Backup store: Firestore on the Firebase project, keyed by a synthetic email
+     built from the UGS username. Google domains still resolve when our save
+     server is blocked, so this is what keeps saves alive at school. */
+  var FKEY = "AIzaSyCNBY4qmAy3TA81E_TDReZbKmDqhcxkEPM";
+  var FS_DOMAIN = "@ugs-users.web.app";
+  function fsEmail(u) { return String(u || "").trim().toLowerCase() + FS_DOMAIN; }
+  function fsSession() { try { return JSON.parse(localStorage.getItem("ugs:fs") || "null"); } catch (e) { return null; } }
+  function fsStore(username, b) {
+    try {
+      localStorage.setItem("ugs:fs", JSON.stringify({
+        username: username || "",
+        email: b.email || fsEmail(username),
+        uid: b.localId || "",
+        idt: b.idToken || "",
+        rt: b.refreshToken || "",
+        exp: Date.now() + ((parseInt(b.expiresIn, 10) || 3600) * 1000)
+      }));
+    } catch (e) {}
+  }
+  function fsPost(path, body) {
+    return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + path + "?key=" + FKEY, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function fsAuth(username, password) {
+    var body = { email: fsEmail(username), password: password, returnSecureToken: true };
+    return fsPost("signUp", body).then(function (b) {
+      if (b && b.localId) return b;
+      return fsPost("signInWithPassword", body).then(function (b2) {
+        return (b2 && b2.localId) ? b2 : null;
+      });
+    }).catch(function () { return null; });
+  }
+
+  function session() { try { return JSON.parse(localStorage.getItem("ugs:auth") || "null"); } catch (e) { return null; } }
+  function paint() {
+    var s = session();
+    var f = (s && s.username) ? null : fsSession();
+    var name = (s && s.username) || (f && f.username) || null;
+    pill.textContent = name ? "@" + name + " · sign out" : "Sign in to save";
+  }
+  function setMode(m) {
+    mode = m;
+    title.textContent = m === "login" ? "Sign in" : "Create an account";
+    go.textContent = m === "login" ? "Sign in" : "Create account";
+    swap.textContent = m === "login" ? "Create an account instead" : "I already have an account";
+    msg.textContent = "";
+  }
+  function openModal() { setMode(mode); modal.classList.add("on"); try { user.focus(); } catch (e) {} }
+  function closeModal() { modal.classList.remove("on"); msg.textContent = ""; }
+  function submit() {
+    var u = (user.value || "").trim(), p = pass.value || "";
+    if (!u || !p) { msg.textContent = "username and password, please"; return; }
+    go.disabled = true;
+    msg.textContent = "";
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: mode, username: u, password: p }) })
+      .then(function (r) { return r.json(); })
+      .then(function (b) {
+        if (b && b.token) {
+          try { localStorage.setItem("ugs:auth", JSON.stringify({ username: b.username, token: b.token })); } catch (e) {}
+          pass.value = "";
+          paint();
+          closeModal();
+          // mirror the sign-in into the backup store, best effort
+          fsAuth(u, p).then(function (fb) { if (fb) fsStore(b.username || u, fb); });
+        } else {
+          msg.textContent = (b && b.error) ? b.error : "that didn't work";
+        }
+      })
+      .catch(function () {
+        // Our save server is unreachable (school network). Sign in to the backup
+        // store on its own so saves and loads still work across devices.
+        if (mode !== "login") { msg.textContent = "can't reach the save server right now"; return; }
+        msg.textContent = "server unreachable, trying the backup...";
+        return fsAuth(u, p).then(function (fb) {
+          if (fb) {
+            fsStore(u, fb);
+            pass.value = "";
+            msg.textContent = "";
+            paint();
+            closeModal();
+          } else {
+            msg.textContent = "can't reach the save server right now";
+          }
+        });
+      })
+      .then(function () { go.disabled = false; });
+  }
+  pill.addEventListener("click", function () {
+    var s = session() || fsSession();
+    if (s && s.username) {
+      if (confirm("Sign out of @" + s.username + "? Cloud saves stay on the server.")) {
+        try { localStorage.removeItem("ugs:auth"); localStorage.removeItem("ugs:fs"); } catch (e) {}
+        paint();
+      }
+    } else { openModal(); }
+  });
+  go.addEventListener("click", submit);
+  pass.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+  cancel.addEventListener("click", closeModal);
+  swap.addEventListener("click", function () { setMode(mode === "login" ? "signup" : "login"); });
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  paint();
+})();
+<\/script>
+
+<script>
+/* the three bars: entertainment / videos / books, all inside this one tab */
+(function () {
+  var SRC = ["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/", "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile/"];
+  var PAGES = { videos: "videos.html", books: "books.html" };
+  var CACHE = {};
+  var here = "entertainment", bar = null, view = null, top = null, frame = null, msg = null;
+
+  function mountBar() {
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "ugs3bar";
+    bar.innerHTML = '<button type="button" data-p="entertainment">entertainment</button><button type="button" data-p="videos">videos</button><button type="button" data-p="books">books</button>';
+    var home = document.getElementById("ugs3mount") || document.body;
+    home.appendChild(bar);
+    bar.addEventListener("click", function (e) {
+      var b = (e.target && e.target.closest) ? e.target.closest("button[data-p]") : null;
+      if (b) go(b.getAttribute("data-p"));
+    });
+    return bar;
+  }
+  function paint() {
+    var bs = mountBar().getElementsByTagName("button");
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].className = (bs[i].getAttribute("data-p") === here) ? "on" : "";
+    }
+  }
+  function shell() {
+    if (view) return view;
+    view = document.createElement("div");
+    view.id = "ugs3view";
+    top = document.createElement("div");
+    top.className = "ugs3top";
+    msg = document.createElement("div");
+    msg.id = "ugs3msg";
+    frame = document.createElement("iframe");
+    frame.id = "ugs3frame";
+    frame.setAttribute("allow", "autoplay; fullscreen; encrypted-media; clipboard-write");
+    view.appendChild(top);
+    view.appendChild(msg);
+    view.appendChild(frame);
+    document.body.appendChild(view);
+    return view;
+  }
+  function show(text) {
+    if (frame) frame.style.display = "none";
+    if (msg) { msg.style.display = "block"; msg.textContent = text; }
+  }
+  function writeDoc(h) {
+    var d = null;
+    try { d = frame.contentDocument || frame.contentWindow.document; } catch (e) {}
+    if (!d) { show("this browser will not let the page load in here"); return; }
+    try {
+      d.open(); d.write(h); d.close();
+      frame.style.display = "block"; msg.style.display = "none";
+    } catch (e2) { show("could not open " + here); }
+  }
+  function looksRight(h, page) {
+    h = String(h);
+    if (h.length < 4000 || h.indexOf('id="grid"') === -1) return false;
+    if (page === "videos") return h.indexOf("<title>Videos</title>") !== -1;
+    if (page === "books") return h.indexOf("<title>Books</title>") !== -1;
+    return true;
+  }
+  function load(page, i) {
+    if (!PAGES[page] || i >= SRC.length) { show("could not load " + page + " right now"); return; }
+    show("loading " + page + "...");
+    fetch(SRC[i] + PAGES[page], { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (h) {
+      if (!looksRight(h, page)) throw new Error("unexpected page");
+      CACHE[page] = h;
+      if (here === page) writeDoc(h);
+    }).catch(function () { load(page, i + 1); });
+  }
+  function go(page) {
+    if (page === here) return;
+    if (page === "entertainment") { back(); return; }
+    here = page;
+    document.body.className = document.body.className.replace(/\s*ugs3lib/,"") + " ugs3lib";
+    shell();
+    view.style.display = "flex";
+    if (bar.parentNode !== top) top.appendChild(bar);
+    paint();
+    if (CACHE[page]) writeDoc(CACHE[page]); else load(page, 0);
+  }
+  function back() {
+    here = "entertainment";
+    document.body.className = document.body.className.replace(/\s*ugs3lib/,"");
+    if (view) view.style.display = "none";
+    var home = document.getElementById("ugs3mount") || document.body;
+    if (bar && bar.parentNode !== home) home.appendChild(bar);
+    paint();
+  }
+  window.ugs3go = go;
+  paint();
+})();
+<\/script>
+</body>
+</html>`;
+
+const gamehubHTML = entertainmentHTML
+    .replace("<title>Home</title>", "<title>Game Hub</title>")
+    .replace('<h1 id="site-title" class="site-title">free tutoring</h1>', '<h1 id="site-title" class="site-title">game hub</h1>')
+    .replace('"free tutoring",', '"game hub", "free tutoring",')
+    .replace(/codeorn\.js/g, "gamehub.js")
+    .replace(/games\.js/g, "gamehub.js");
+
+const informationHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<script>(function(){try{var f=localStorage.getItem("ug_disguise_favicon"),t=localStorage.getItem("ug_disguise_title");if(!f&&localStorage.getItem("ug_disguise")==="sls"){f="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile/sls-favicon.png";}if(f){var l=document.querySelector('link[rel~="icon"]');if(l){l.href=f;}}if(t){document.title=t;}}catch(e){}})();<\/script>
+<title>Home</title>
+<script>alert("Night sky brought to you by powerenkyle");<\/script>
+<style>
+@property --orb-h{syntax:'<number>';initial-value:210;inherits:false}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none!important}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;color:#f4f7f8;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:radial-gradient(ellipse at 70% 15%,#14213d 0%,#0b1226 35%,#05060f 75%,#020208 100%)}
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;opacity:.7}
+.moon{position:absolute;top:7%;right:13%;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 38% 42%,#fdfaf0,#e9e4d2 55%,#cfc9b6 100%);box-shadow:0 0 40px 8px rgba(240,238,220,.5),0 0 90px 40px rgba(240,238,220,.18)}
+.mountains{position:absolute;bottom:0;left:0;width:100%;height:50%;z-index:1}
+.mountains svg{width:100%;height:100%;display:block}
+.cabin{position:absolute;bottom:6%;left:12%;z-index:3;width:160px;height:144px}
+.cabin svg{width:100%;height:100%;display:block;filter:drop-shadow(3px 4px 4px rgba(0,0,0,.5))}
+.container{position:relative;z-index:3;text-align:center;padding:3rem 4rem;background:rgba(20,30,50,.55);border:1px solid rgba(255,255,255,.15);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.container h1{font-size:3.5rem;letter-spacing:2px;background:linear-gradient(90deg,#bcd4f0,#fff,#bcd4f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.container p{margin-top:1rem;font-size:1.1rem;color:rgba(244,247,248,.75);font-style:italic}
+.container a{display:inline;color:#79aadb;text-decoration:none;font-size:18px}
+#cursor-orb{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;--orb-h:210;background:radial-gradient(circle,hsl(var(--orb-h) 95% 62%/.5) 0%,hsl(calc(var(--orb-h) + 75) 95% 60%/.2) 70%,transparent 100%);border:2px solid hsl(var(--orb-h) 95% 72%/.9);box-shadow:0 0 12px hsl(var(--orb-h) 95% 62%/.55);pointer-events:none;z-index:2147483647;will-change:transform;animation:orb-hue 5s linear infinite}
+@keyframes orb-hue{from{--orb-h:0}to{--orb-h:360}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky">
+<div class="moon"></div>
+<div class="mountains"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="farMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b3a5c"/><stop offset="100%" stop-color="#1c2740"/></linearGradient><linearGradient id="midMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#19203a"/><stop offset="100%" stop-color="#0f1526"/></linearGradient><linearGradient id="nearMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a0e1c"/><stop offset="100%" stop-color="#04060d"/></linearGradient></defs>
+<polygon points="0,400 0,230 60,190 120,235 190,160 230,190 280,140 260,200 340,175 400,120 430,170 480,150 520,195 580,130 610,175 670,150 700,205 760,165 810,220 860,180 920,230 970,190 1000,220 1000,400" fill="url(#farMtn)" opacity=".9"/>
+<polygon points="190,160 230,190 210,192 195,175" fill="#dfe6f2" opacity=".55"/>
+<polygon points="400,120 430,170 405,172 398,145" fill="#dfe6f2" opacity=".6"/>
+<polygon points="580,130 610,175 588,178 578,150" fill="#dfe6f2" opacity=".55"/>
+<polygon points="0,400 0,280 90,220 170,270 260,200 330,260 410,210 470,265 560,195 640,255 720,215 800,270 880,230 950,265 1000,240 1000,400" fill="url(#midMtn)"/>
+<polygon points="0,400 0,320 100,270 210,330 300,255 400,325 500,270 610,335 720,275 830,330 930,285 1000,310 1000,400" fill="url(#nearMtn)"/>
+</svg></div>
+<div class="cabin"><svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="cabinWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0a0e1c"/><stop offset="55%" stop-color="#0a0e1c"/><stop offset="100%" stop-color="#161f36"/></linearGradient><linearGradient id="cabinRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1120"/><stop offset="100%" stop-color="#050710"/></linearGradient></defs>
+<rect x="132" y="6" width="22" height="55" fill="url(#cabinRoof)"/>
+<rect x="129" y="2" width="28" height="8" fill="#04060d"/>
+<polygon points="100,14 14,84 186,84" fill="url(#cabinRoof)"/>
+<rect x="34" y="84" width="132" height="86" fill="url(#cabinWall)"/>
+<rect x="56" y="112" width="26" height="26" fill="#ffdd99"/>
+<rect x="56" y="112" width="26" height="26" fill="none" stroke="#4a3418" stroke-width="3"/>
+</svg></div>
+</div>
+<div class="container">
+<h1>free tutoring</h1>
+<p>all of the entertainment is brought to you by powerenkyle2</p>
+<p>also by mr tan who never contributed</p>
+<p>visit our</p>
+<h2><a href="https://sites.google.com/view/mr-tan-free-tutoring/home" target="_blank" rel="noopener noreferrer">main site</a></h2>
+</div>
+<div id="cursor-orb"></div>
+<script>
+(function () {
+    var sky = document.getElementById('sky');
+    for (var i = 0; i < 60; i++) {
+        var star = document.createElement('div');
+        star.className = 'star';
+        var size = Math.random() * 1.8 + 0.5;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.top = (Math.random() * 65) + '%';
+        star.style.left = (Math.random() * 100) + '%';
+        if (size > 1.6) star.style.boxShadow = '0 0 ' + (size * 2) + 'px rgba(255,255,255,0.6)';
+        sky.appendChild(star);
+    }
+    var orb = document.getElementById("cursor-orb");
+    if (!orb) return;
+    var x = -100, y = -100, need = false, scale = 1, scaleTo = 1;
+    function paint() {
+        need = false;
+        scale += (scaleTo - scale) * 0.3;
+        if (Math.abs(scaleTo - scale) > 0.01) need = true;
+        orb.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + scale.toFixed(2) + ")";
+        if (need) requestAnimationFrame(paint);
+    }
+    document.addEventListener("pointermove", function (e) { x = e.clientX; y = e.clientY; if (!need) { need = true; requestAnimationFrame(paint); } }, { passive: true });
+    document.addEventListener("pointerover", function (e) {
+        scaleTo = (e.target.closest && e.target.closest("button, a, .nav-card, .gcard, .pinbtn, input[type=button]")) ? 1.5 : 1;
+        if (!need) { need = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+})();
+<\/script>
+</body>
+</html>`;
+
 </script>
 
 <div id="cursor-orb"></div>
