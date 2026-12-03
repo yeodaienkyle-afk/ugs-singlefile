@@ -3585,11 +3585,13 @@ const lower = file.toLowerCase();
           // Try our own copy first (works when self-hosted, or once the
           // GitHub account is publicly visible again), then fall back to
           // live mirrors so games always load.
+          // Newest copy first: the local path is tried last, because a host
+          // that keeps its own UGS-Files folder can pin an old shell forever.
           const sources = [
-            `UGS-Files/${encoded}?t=${cacheBust}`,
-            `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@9a5024107dc8ffff4091f726f7f60ff7d9d335df/UGS-Files/${encoded}?t=${cacheBust}`,
-            `https://cdn.statically.io/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://cdn.statically.io/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
+            `UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.jsdelivr.net/gh/lipama/ugs-singlefile/UGS-Files/${encoded}?t=${cacheBust}`,
           ];
 
@@ -3628,7 +3630,7 @@ const lower = file.toLowerCase();
             }
             const fetchAbort = new AbortController();
             const fetchTimer = setTimeout(() => fetchAbort.abort(), 8000);
-            fetch(sources[i], { signal: fetchAbort.signal })
+            fetch(sources[i], { signal: fetchAbort.signal, cache: "no-store" })
               .then((response) => {
                 if (!response.ok) throw new Error(response.status);
                 return response.text();
