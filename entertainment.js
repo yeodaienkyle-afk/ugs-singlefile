@@ -20,7 +20,7 @@ if (!window.__ugsMirror) (function () {
     fastly: function (u, r, n, p) { return "https://fastly.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; },
     gcore: function (u, r, n, p) { return "https://gcore.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; }
   };
-  var ORDER = ["jsdelivr", "fastly", "gcore", "statically", "githack"];
+  var ORDER = ["jsdelivr", "fastly", "gcore", "statically"];
 
   function keyOf(host) {
     if (host.indexOf("githack") !== -1) return "githack";
