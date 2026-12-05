@@ -3614,6 +3614,13 @@ const lower = file.toLowerCase();
             if (i >= sources.length) {
               let saved = null;
               try { saved = JSON.parse(localStorage.getItem("ugs:game:" + normalized) || "null"); } catch (e) {}
+              /* Only trust a cached shell that is recent and free of the
+                 retired githack host, otherwise the browser keeps replaying
+                 a dead build when the network blocks every source. */
+              if (saved && saved.t) {
+                var tooOld = !saved.at || (Date.now() - saved.at > 6 * 3600e3);
+                if (tooOld || /githack/i.test(saved.t)) { saved = null; }
+              }
               if (saved && saved.t) {
                 if (saved.t.indexOf("SKIP_DBS") !== -1) {
                   saved.t = saved.t.replace(/<script\b[^>]*>[\s\S]*?SKIP_DBS[\s\S]*?<\/script>/gi, "");
@@ -3657,7 +3664,7 @@ const lower = file.toLowerCase();
                   newWin.document.write(html);
                   newWin.document.close();
                   try {
-                    localStorage.setItem("ugs:game:" + normalized, JSON.stringify({ u: sources[i], t: html }));
+                    localStorage.setItem("ugs:game:" + normalized, JSON.stringify({ u: sources[i], t: html, at: Date.now() }));
                   } catch (e) {}
                   clearTimeout(fetchTimer);
                 };
