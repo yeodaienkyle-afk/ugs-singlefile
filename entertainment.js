@@ -14,7 +14,6 @@ if (!window.__ugsMirror) (function () {
   var RE = /https?:\/\/(rawcdn\.githack\.com|raw\.githack\.com|cdn\.statically\.io\/gh|cdn\.jsdelivr\.net\/gh|fastly\.jsdelivr\.net\/gh|gcore\.jsdelivr\.net\/gh)\/([^\/"'\\\s<>()]+)\/([^\/"'\\\s<>()]+)[\/@]([0-9A-Za-z_.-]{2,40})((?:\/[^"'\\\s<>()]*)?)/g;
 
   var BUILD = {
-    githack: function (u, r, n, p) { return "https://rawcdn.githack.com/" + u + "/" + r + "/" + n + p; },
     statically: function (u, r, n, p) { return "https://cdn.statically.io/gh/" + u + "/" + r + "@" + n + p; },
     jsdelivr: function (u, r, n, p) { return "https://cdn.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; },
     fastly: function (u, r, n, p) { return "https://fastly.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; },
@@ -23,7 +22,8 @@ if (!window.__ugsMirror) (function () {
   var ORDER = ["jsdelivr", "fastly", "gcore", "statically"];
 
   function keyOf(host) {
-    if (host.indexOf("githack") !== -1) return "githack";
+    // githack is never used as an output host any more; map it onto jsdelivr.
+    if (host.indexOf("githack") !== -1) return "jsdelivr";
     if (host.indexOf("statically") !== -1) return "statically";
     if (host.indexOf("fastly") !== -1) return "fastly";
     if (host.indexOf("gcore") !== -1) return "gcore";
@@ -73,7 +73,8 @@ if (!window.__ugsMirror) (function () {
 
       var U = m[2], R = m[3], N = m[4], P = m[5] || "";
       var detected = keyOf(m[1]);
-      var want = cached();
+      var mustRewrite = /githack/i.test(m[1]);
+      var want = mustRewrite ? null : cached();
       if (want === detected) return resolve(html);
 
       var queue = [];
