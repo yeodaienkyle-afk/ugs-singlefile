@@ -563,6 +563,8 @@ body.listmode .buttons-container{display:grid}
     var gear = document.getElementById("gear");
     var panel = document.getElementById("settings");
     if (!gear || !panel) return;
+    /* the library view hides .hero (body.ugs3lib), which used to take the gear with it */
+    if (gear.parentNode !== document.body) document.body.appendChild(gear);
     gear.addEventListener("click", function (e) { e.stopPropagation(); panel.classList.toggle("open"); });
     document.addEventListener("click", function (e) { if (!panel.contains(e.target) && e.target !== gear) panel.classList.remove("open"); });
     document.addEventListener("keydown", function (e) { if (window.__ugKeysLocked) return; if (e.key === "Escape") panel.classList.remove("open"); });
