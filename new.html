@@ -565,7 +565,7 @@ body.listmode .buttons-container{display:grid}
     if (!gear || !panel) return;
     /* the library view hides .hero (body.ugs3lib), which used to take the gear with it */
     if (gear.parentNode !== document.body) document.body.appendChild(gear);
-    gear.addEventListener("click", function (e) { e.stopPropagation(); panel.classList.toggle("open"); });
+    gear.addEventListener("click", function (e) { e.stopPropagation(); panel.classList.toggle("open"); }); window.__gearBound = 1;
     document.addEventListener("click", function (e) { if (!panel.contains(e.target) && e.target !== gear) panel.classList.remove("open"); });
     document.addEventListener("keydown", function (e) { if (window.__ugKeysLocked) return; if (e.key === "Escape") panel.classList.remove("open"); });
     var vc = document.getElementById("view-cards");
@@ -1557,5 +1557,22 @@ body{font-family:Georgia,'Times New Roman',serif;color:#f4f7f8;display:flex;alig
     window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf("ug_") === 0) apply(document); });
 })();
 </script>
+<script>
+(function () {
+  var g = document.getElementById("gear"), p = document.getElementById("settings");
+  if (!g || !p) return;
+  try {
+    if (g.parentNode !== document.body) document.body.appendChild(g);
+    if (p.parentNode !== document.body) document.body.appendChild(p);
+    g.style.position = "fixed"; g.style.top = "14px"; g.style.right = "18px"; g.style.zIndex = "80";
+    g.style.display = "inline-flex"; g.style.visibility = "visible"; g.style.opacity = "1";
+    if (!window.__gearBound) {
+      window.__gearBound = 1;
+      g.addEventListener("click", function (e) { e.stopPropagation(); p.classList.toggle("open"); });
+      document.addEventListener("click", function (e) { if (!p.contains(e.target) && e.target !== g) p.classList.remove("open"); });
+    }
+  } catch (e) {}
+})();
+<\/script>
 </body>
 </html>
