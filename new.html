@@ -1574,5 +1574,48 @@ body{font-family:Georgia,'Times New Roman',serif;color:#f4f7f8;display:flex;alig
   } catch (e) {}
 })();
 </script>
+
+<!-- live settings: the original markup was trapped inside a script string -->
+<button class="gear-btn" id="gear" title="settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+<div class="settings-panel" id="settings">
+<h3>Settings</h3>
+<div class="set-row"><div class="set-label">Entertainment view</div><div class="seg"><button id="view-cards" class="active">cards</button><button id="view-list">list</button></div></div>
+<div class="set-row"><div class="set-label">Auto-rotate strips</div><button id="rot-toggle" class="toggle on">ON</button></div>
+<div class="set-row"><div class="set-label">Rainbow glow</div><button id="glow-toggle" class="toggle on">ON</button></div>
+<div class="set-row"><div class="set-label">Tab disguise</div><div class="seg"><button id="dis-sls">sls</button><button id="dis-classroom" class="active">google classroom</button></div></div>
+<div class="set-row"><div class="set-label">Custom title</div><input id="dis-title" class="set-input" placeholder="Home" maxlength="60"></div>
+<div class="set-row"><div class="set-label">Custom favicon (url)</div><input id="dis-favicon" class="set-input" placeholder="https://..."></div>
+<div class="set-row"><button id="hide-site" class="hide-btn">HIDE SITE</button></div>
+</div>
+<script>
+(function () {
+  var g = document.getElementById("gear"), p = document.getElementById("settings");
+  if (!g || !p) return;
+  g.style.cssText = "position:fixed;top:14px;right:18px;z-index:80;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid #2a3040;background:#0d1017;cursor:pointer;padding:0";
+  var svg = g.querySelector("svg"); if (svg) { svg.style.width = "20px"; svg.style.height = "20px"; svg.style.fill = "#c7ccd8"; }
+  p.style.cssText = "position:fixed;top:62px;right:18px;z-index:85;width:250px;background:#12161f;border:1px solid #2a3040;border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.55);display:none;color:#d1d5db;font:13px sans-serif";
+  function show(on) { p.style.display = on ? "block" : "none"; }
+  g.addEventListener("click", function (e) { e.stopPropagation(); show(p.style.display !== "block"); });
+  document.addEventListener("click", function (e) { if (!p.contains(e.target) && e.target !== g) show(false); });
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function btn(id, text) { var b = document.getElementById(id); if (b) b.textContent = text; return b; }
+  var vc = document.getElementById("view-cards"), vl = document.getElementById("view-list");
+  if (vc) vc.onclick = function () { save("ug_view2", "cards"); location.reload(); };
+  if (vl) vl.onclick = function () { save("ug_view2", "list"); location.reload(); };
+  var r = get("ug_rotate", "1") !== "0", rot = btn("rot-toggle", r ? "ON" : "OFF");
+  if (rot) rot.onclick = function () { save("ug_rotate", r ? "0" : "1"); location.reload(); };
+  var gl = get("ug_glow", "1") !== "0", glow = btn("glow-toggle", gl ? "ON" : "OFF");
+  if (glow) glow.onclick = function () { save("ug_glow", gl ? "0" : "1"); location.reload(); };
+  var ds = document.getElementById("dis-sls"), dc = document.getElementById("dis-classroom");
+  if (ds) ds.onclick = function () { save("ug_disguise", "sls"); localStorage.removeItem("ug_disguise_title"); localStorage.removeItem("ug_disguise_favicon"); location.reload(); };
+  if (dc) dc.onclick = function () { save("ug_disguise", "classroom"); localStorage.removeItem("ug_disguise_title"); localStorage.removeItem("ug_disguise_favicon"); location.reload(); };
+  var dt = document.getElementById("dis-title"), di = document.getElementById("dis-favicon");
+  if (dt) { dt.value = get("ug_disguise_title", ""); dt.onchange = function () { save("ug_disguise_title", dt.value); document.title = dt.value || "Home"; }; }
+  if (di) { di.value = get("ug_disguise_favicon", ""); di.onchange = function () { save("ug_disguise_favicon", di.value); location.reload(); }; }
+  var hs = document.getElementById("hide-site");
+  if (hs) hs.onclick = function () { save("ug_hide", "1"); location.reload(); };
+})();
+</script>
 </body>
 </html>
