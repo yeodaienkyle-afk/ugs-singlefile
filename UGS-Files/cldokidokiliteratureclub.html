@@ -226,6 +226,67 @@
             #intro-text {
                 max-width: 90%;
             }
+
+            #ugsPicker {
+                width: min(940px, 92vw);
+                margin: 0 auto;
+            }
+            .ugs-sub {
+                color: #e8cfdd;
+                font-size: 15px;
+                text-align: center;
+                margin: 8px 0 18px;
+                font-family: Montserrat, sans-serif;
+            }
+            .ugs-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+            .ugs-btn {
+                display: block;
+                text-align: left;
+                cursor: pointer;
+                border: 1px solid #b3599a;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, .06);
+                color: #fff;
+                padding: 11px 13px;
+                font-family: Montserrat, sans-serif;
+                transition: background .12s linear, border-color .12s linear;
+            }
+            .ugs-btn:hover {
+                background: rgba(255, 105, 180, .22);
+                border-color: #ff9ec7;
+            }
+            .ugs-btn b {
+                display: block;
+                font-size: 16px;
+                color: #ffd0e4;
+                letter-spacing: .5px;
+            }
+            .ugs-btn span {
+                display: block;
+                font-size: 12px;
+                color: #cfc2c9;
+                margin-top: 4px;
+                line-height: 1.35;
+            }
+            .ugs-btn.cur {
+                border-color: #ff9ec7;
+                background: rgba(255, 105, 180, .16);
+            }
+            .ugs-hint {
+                color: #9a8b93;
+                font-size: 12px;
+                text-align: center;
+                margin: 0 0 14px;
+                font-family: Montserrat, sans-serif;
+            }
+            .ugs-hint code {
+                color: #ffd0e4;
+            }
         </style>
     </head>
 
@@ -242,7 +303,12 @@
             </div>
         </div>
         <div class="flex-centered" id="intro-text">
-            <h1 class="largest-text">Click anywhere to initialize game.</h1>
+            <div id="ugsPicker">
+                <h1 class="largest-text">Doki Doki Literature Club</h1>
+                <p class="ugs-sub">Pick a build to play. Saves are shared, so a build you pick up later sees the same slots.</p>
+                <div class="ugs-grid" id="ugsGrid"></div>
+                <p class="ugs-hint">Add <code>?v=15</code> to the address to skip this screen.</p>
+            </div>
             <p class="disclaimer">DDLC is NOT our property in anyway and shall all the rights of the presented IP belong to Team Salvato. This content knowingly violates Team Salvato's official IP guidelines, though we do not condone any further violation of such guidelines. Sorry not sorry.</p>
         </div>
         <div id=ContextContainer><a id=ContextButton>≡</a><br>
@@ -337,9 +403,27 @@
           }
         };
         </script>
-        <script>window.gameZipURL = "https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/e385e35bb8a639e73557036071cbb353_v15game.zip";</script>
         <script>
-            var listener = function() {
+        window.__ugsVersions = [
+            {id:"v8", label:"v8", note:"Jumpscares and gore removed, sharp images", url:"https://media.base44.com/files/public/6b0ee11b39fb973bb5f72b66/96c0abfb5147a23f85771cf63b9d6f3b_game_v8.zip"},
+            {id:"v9", label:"v9", note:"Horror art blacked out, save unpickler hooked in", url:"https://media.base44.com/files/public/6b094fb210c40ebf025704a6/2cd107f5b722eb81f1e5129e820b9464_game-v9.zip"},
+            {id:"v10", label:"v10", note:"v9 with quieter scare audio", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/cdfe1ddfba873e350163fec44c886c79_v10game.zip"},
+            {id:"v11", label:"v11", note:"Old-save fix, character menu art restored", url:"https://media.base44.com/files/public/6b094fb210c40ebf025704a6/5f8bd7907fdd8cc547d74620c07cd469_v11game.zip"},
+            {id:"v12", label:"v12", note:"Softer blood, smaller soundtrack", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/24dffabd2ee2da8b99f5715053b652eb_v12game.zip"},
+            {id:"v13", label:"v13", note:"Chapter-anchored save recovery", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/a0978917b64e04f8126176da662817c3_v13game.zip"},
+            {id:"v14", label:"v14", note:"Hardened infinite-loop guard", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/d80e581bb4edc9eaac0b4cd11048bea0_v14game.zip"},
+            {id:"v15", label:"v15 (default)", note:"Loop guard fix, stable build", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/e385e35bb8a639e73557036071cbb353_v15game.zip"},
+            {id:"v16", label:"v16", note:"Save translator, old saves resume at chapter start", url:"https://media.base44.com/files/public/6b094fb210c40ebf025704a6/45385e699cff11cdfcd421f13344f9f7_v16game.zip"}
+        ];
+        window.gameZipURL = "";
+        </script>
+        <script>
+            window.__ugsBooted = false;
+
+            function ugsBoot() {
+                if (window.__ugsBooted || !window.gameZipURL) { return; }
+                window.__ugsBooted = true;
+
                 var element = document.getElementById("canvas");
                 element.classList.remove("hidden");
 
@@ -353,8 +437,53 @@
                 scriptPre.onload = function () { window.onSavegamesImport = window.__ugsImportSaves; };
                 document.body.appendChild(scriptPre);
                 document.body.appendChild(scriptMain);
+            }
 
+            function ugsPick(id) {
+                var list = window.__ugsVersions || [];
+                var v = null;
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].id === id) { v = list[i]; }
+                }
+                if (!v) { return false; }
+
+                window.gameZipURL = v.url;
+                window.__ugsVersion = v.id;
+                try { localStorage.setItem("ugs_ddlc_version", v.id); } catch (e) {}
+
+                var intro = document.getElementById("intro-text");
+                if (intro) { intro.style.display = "none"; }
+
+                ugsBoot();
+                return true;
+            }
+            window.__ugsPick = ugsPick;
+
+            (function () {
+                var grid = document.getElementById("ugsGrid");
+                var last = null;
+                try { last = localStorage.getItem("ugs_ddlc_version"); } catch (e) {}
+
+                if (grid) {
+                    (window.__ugsVersions || []).forEach(function (v) {
+                        var b = document.createElement("button");
+                        b.type = "button";
+                        b.className = "ugs-btn" + (v.id === last ? " cur" : "");
+                        b.innerHTML = "<b>" + v.label + "</b><span>" + v.note + "</span>";
+                        b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); ugsPick(v.id); };
+                        grid.appendChild(b);
+                    });
+                }
+
+                var wanted = null;
+                try { wanted = new URLSearchParams(location.search).get("v"); } catch (e) {}
+                if (wanted) { ugsPick(wanted); }
+            })();
+
+            var listener = function () {
+                if (!window.gameZipURL) { return; }
                 document.removeEventListener("click", listener);
+                ugsBoot();
             };
             document.addEventListener("click", listener);
         </script>
