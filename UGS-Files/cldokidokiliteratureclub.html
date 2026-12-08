@@ -413,7 +413,7 @@
             {id:"v13", label:"v13", note:"Chapter-anchored save recovery", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/a0978917b64e04f8126176da662817c3_v13game.zip"},
             {id:"v14", label:"v14", note:"Hardened infinite-loop guard", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/d80e581bb4edc9eaac0b4cd11048bea0_v14game.zip"},
             {id:"v15", label:"v15 (default)", note:"Loop guard fix, stable build", url:"https://media.base44.com/files/public/6b007dd9da1699fbd71cb37c/e385e35bb8a639e73557036071cbb353_v15game.zip"},
-            {id:"v16", label:"v16", note:"Save translator, old saves resume at chapter start", url:"https://media.base44.com/files/public/6b094fb210c40ebf025704a6/45385e699cff11cdfcd421f13344f9f7_v16game.zip"}
+            {id:"v16", label:"v16 (jsdelivr)", note:"Save translator, old saves resume at chapter start", url:"https://media.base44.com/files/public/6b094fb210c40ebf025704a6/45385e699cff11cdfcd421f13344f9f7_v16game.zip", parts:["https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part1","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part2","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part3","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part4","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part5","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part6","https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@a5473dc06662da88d5bff199fd7067818ed376c1/ddlc/v16/part7"]}
         ];
         window.gameZipURL = "";
         </script>
@@ -439,6 +439,32 @@
                 document.body.appendChild(scriptMain);
             }
 
+            function ugsLoadParts(v, done) {
+                var note = document.getElementById("intro-text");
+                var parts = v.parts, bufs = new Array(parts.length), left = parts.length, dead = false;
+                function fail() {
+                    if (dead) { return; }
+                    dead = true;
+                    if (note) { note.style.display = ""; note.textContent = "jsdelivr unavailable, falling back to the backup host..."; }
+                    done(v.url);
+                }
+                parts.forEach(function (p, i) {
+                    fetch(p, { cache: "force-cache" }).then(function (r) {
+                        if (!r.ok) { throw new Error("part " + (i + 1)); }
+                        return r.arrayBuffer();
+                    }).then(function (b) {
+                        if (dead) { return; }
+                        bufs[i] = b;
+                        left -= 1;
+                        if (note) { note.textContent = "Loading archive from jsdelivr " + (parts.length - left) + "/" + parts.length; }
+                        if (left === 0) {
+                            try { done(URL.createObjectURL(new Blob(bufs, { type: "application/zip" }))); }
+                            catch (e) { fail(); }
+                        }
+                    }).catch(fail);
+                });
+            }
+
             function ugsPick(id) {
                 var list = window.__ugsVersions || [];
                 var v = null;
@@ -447,13 +473,23 @@
                 }
                 if (!v) { return false; }
 
-                window.gameZipURL = v.url;
                 window.__ugsVersion = v.id;
                 try { localStorage.setItem("ugs_ddlc_version", v.id); } catch (e) {}
 
                 var intro = document.getElementById("intro-text");
-                if (intro) { intro.style.display = "none"; }
 
+                if (v.parts && v.parts.length) {
+                    ugsLoadParts(v, function (url) {
+                        window.gameZipURL = url;
+                        var t = document.getElementById("intro-text");
+                        if (t) { t.style.display = "none"; }
+                        ugsBoot();
+                    });
+                    return true;
+                }
+
+                window.gameZipURL = v.url;
+                if (intro) { intro.style.display = "none"; }
                 ugsBoot();
                 return true;
             }
