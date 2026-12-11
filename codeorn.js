@@ -3388,6 +3388,7 @@ const lower = file.toLowerCase();
   const encoded = encodeURIComponent(normalized);
 
   const SHELL_PINS = {
+    "cldokidokiliteratureclub.html": "18f22df1aece7400835ab09defe49c62c4c85fa4",
     "cldeltarune.html": "086d181f85b0b52497752568f4eb63b456863300",
   };
   const _pin = SHELL_PINS[normalized];
