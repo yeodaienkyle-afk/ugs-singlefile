@@ -5,11 +5,12 @@
   const REPO = "yeodaienkyle-afk/ugs-singlefile";
   const CDN = "https://cdn.jsdelivr.net/gh/" + REPO + "@main/";
   const FOLDER = "gamehub";
-  const CACHE_KEY = "ugs-gamehub-list-v2";
+  const CACHE_KEY = "ugs-gamehub-list-v3";
   const CACHE_MS = 60 * 60 * 1000; // 1 hour
 
   /* Used if the folder listing can't be fetched. Keep "credits" first. */
-  const FALLBACK_FILES = ["credits"];
+  const KNOWN_FILES = ["credits", "cldokidokitankclub"];
+  const FALLBACK_FILES = KNOWN_FILES.slice();
 
   const allChars = [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
@@ -48,7 +49,8 @@
   }
 
   function finalize(names) {
-    if (!names || !names.length) return FALLBACK_FILES.slice();
+    names = (names || []).concat(KNOWN_FILES);
+    if (!names.length) return FALLBACK_FILES.slice();
     const seen = {};
     const clean = [];
     names.forEach(function (n) {
