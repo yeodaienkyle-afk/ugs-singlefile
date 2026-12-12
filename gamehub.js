@@ -5,7 +5,7 @@
   const REPO = "yeodaienkyle-afk/ugs-singlefile";
   const CDN = "https://cdn.jsdelivr.net/gh/" + REPO + "@main/";
   const FOLDER = "gamehub";
-  const CACHE_KEY = "ugs-gamehub-list";
+  const CACHE_KEY = "ugs-gamehub-list-v2";
   const CACHE_MS = 60 * 60 * 1000; // 1 hour
 
   /* Used if the folder listing can't be fetched. Keep "credits" first. */
