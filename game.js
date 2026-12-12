@@ -569,6 +569,7 @@ let files = [
 "cldogeminer",
 "cldogeminer2",
 "cldokidokiliteratureclub",
+"cldokidokitankclub",
 "cldomeromantik",
 "cldonkeykong",
 "cldonkeykong64",
