@@ -1,59 +1,98 @@
 <!doctype html>
 <html lang="en-us">
 <head>
-<base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ddlc-web@02582a797b743bfa262b0c3e14c24579f5a0dd25/">
 <meta charset="utf-8">
 <title>Doki Doki Tank Club: Final Battle</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
 #canvas{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;border:0 none}
-#status{position:absolute;top:45%;left:0;right:0;text-align:center;color:#fff;z-index:10;font-size:16px}
+#status{position:absolute;top:45%;left:0;right:0;text-align:center;z-index:10;font-size:16px;padding:0 16px}
+#start{font-size:18px;padding:12px 24px;cursor:pointer}
+/* Elements that Ren'Py's renpy-pre.js expects to find on the page */
+#statusDiv{position:absolute;left:0;right:0;bottom:8px;text-align:center;z-index:11;font-size:13px}
+#statusDiv.hidden,#filesystem.hidden,#inputDiv.hidden,#canvas.hidden{display:none}
+#ContextContainer{position:absolute;top:4px;left:8px;z-index:12;opacity:.5}
+#ContextContainer.shown{opacity:1;background:#222;padding:8px}
+#ContextContainer a{color:#fff;display:block;cursor:pointer;margin:4px 0}
+#filesystem{position:absolute;inset:40px;z-index:13;background:#444;overflow:auto;padding:12px}
+#inputDiv{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:14}
 </style>
 </head>
 <body>
-<canvas id="canvas"></canvas>
-<div id="status">Loading Doki Doki Tank Club: Final Battle...</div>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<div id="status"><button id="start">Play Doki Doki Tank Club (1.3 GB download)</button></div>
+
+<div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
+<div id="ContextContainer"><a id="ContextButton">&#8801;</a>
+  <div id="ContextMenu" style="display:none">
+    <input id="ID_SavegamesImport" type="file" accept="application/zip" onchange="onSavegamesImport(this)" style="display:none">
+    <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Import Saves</a>
+    <a href="javascript:onSavegamesExport();">Export Saves</a>
+    <a href="javascript:FSDownload('/log.txt','text/plain');">Download Log</a>
+  </div>
+</div>
+<div id="filesystem" class="hidden"><button id="syncFrom">Refresh</button><button id="deleteModeButton">Toggle Delete Mode</button><ul id="fileList"></ul></div>
+<div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText"></form></div>
+
 <script>
-window.__parts = [
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/07cf45a7875db843742ef48747cd91c5_part-00.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/54dcf6968275842ae516034b53d42322_part-01.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/4f205fad8b86a1e2561feb56e1fe7f8b_part-02.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/369405c1b71b2be95370611c3e3d3a79_part-03.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/320094411d27f7f1f97ea23e6b178365_part-04.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/33a6684795f29b3be4a8e6709198ad9b_part-05.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/324f60da90da6d30e9dbedb8217b7f6a_part-06.",
- "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/0d6e95c270ed78e82cc81bec90de56e0_part-07."
-];
-window.gameZipURL = "";
-window.__ugsBooted = false;
-function ugsBoot() {
-  if (window.__ugsBooted || !window.gameZipURL) { return; }
-  window.__ugsBooted = true;
-  var s1 = document.createElement("script"); s1.src = "renpy-pre.js";
-  var s2 = document.createElement("script"); s2.src = "renpy.js"; s2.async = true;
-  document.body.appendChild(s1); document.body.appendChild(s2);
-}
-function loadParts() {
-  var parts = window.__parts, bufs = new Array(parts.length), left = parts.length, dead = false;
-  var st = document.getElementById("status");
-  function fail(){ if (dead) { return; } dead = true; if (st) { st.textContent = "Failed to load archive parts."; } }
-  parts.forEach(function (p, i) {
-    fetch(p, { cache: "force-cache" }).then(function (r) {
-      if (!r.ok) { throw new Error("part " + i); }
-      return r.arrayBuffer();
-    }).then(function (b) {
-      if (dead) { return; }
-      bufs[i] = b; left -= 1;
-      if (st) { st.textContent = "Loading archive " + (parts.length - left) + "/" + parts.length; }
-      if (left === 0) {
-        try { window.gameZipURL = URL.createObjectURL(new Blob(bufs, { type: "application/zip" })); if (st) { st.style.display = "none"; } ugsBoot(); }
-        catch (e) { fail(); }
-      }
-    }).catch(fail);
+// Both come straight from GitHub, pinned to a commit so they never change.
+var ENGINE = "https://raw.githubusercontent.com/yeodaienkyle-afk/ddlc-web/02582a797b743bfa262b0c3e14c24579f5a0dd25/";
+var GAME = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/c9f496b6fa7bd9ed64d3378f79416babd6a1c6f8/ddlc/tankclub/part-";
+var PARTS = 70;
+// The game parts hold only the game folder. This file adds Ren'Py's main.py and renpy/ folder.
+// TAIL replaces the zip's index, which starts CUT bytes into the joined parts.
+var TAIL = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ddlc/tankclub-engine-tail.bin";
+var CUT = 1349310109;
+var st = document.getElementById("status");
+
+function get(url, tries) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) { throw new Error("HTTP " + r.status); }
+    return r.blob();
+  }).catch(function (e) {
+    if (tries > 1) { return get(url, tries - 1); }
+    throw new Error(e.message + " for " + url.split("/").pop());
   });
 }
-loadParts();
+
+// GitHub serves .js as plain text, so re-label it before running it.
+function script(blob) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    s.src = URL.createObjectURL(new Blob([blob], { type: "text/javascript" }));
+    s.onload = resolve;
+    s.onerror = function () { reject(new Error("engine script blocked")); };
+    document.body.appendChild(s);
+  });
+}
+
+async function start() {
+  try {
+    var bufs = new Array(PARTS), next = 0, done = 0;
+    st.textContent = "Downloading game 0/" + PARTS;
+    async function worker() {
+      while (next < PARTS) {
+        var i = next++;
+        bufs[i] = await get(GAME + ("00" + i).slice(-3), 3);
+        st.textContent = "Downloading game " + (++done) + "/" + PARTS;
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    var tail = await get(TAIL, 3);
+    window.gameZipURL = URL.createObjectURL(new Blob([new Blob(bufs).slice(0, CUT), tail], { type: "application/zip" }));
+    st.textContent = "Starting engine...";
+    window.Module = { locateFile: function (name) { return ENGINE + name; } };
+    var pre = await get(ENGINE + "renpy-pre.js", 3);
+    var main = await get(ENGINE + "renpy.js", 3);
+    await script(pre);
+    await script(main);
+    st.style.display = "none";
+  } catch (e) {
+    st.textContent = "Could not load the game: " + e.message;
+  }
+}
+document.getElementById("start").onclick = start;
 </script>
 </body>
 </html>
