@@ -15,11 +15,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-
 <canvas id="canvas"></canvas>
 <div id="status">Loading Doki Doki Tank Club: Final Battle...</div>
 <script>
-window.__parts = [];
-for (var i = 0; i < 70; i++) {
-  var n = ("000" + i).slice(-3);
-  window.__parts.push("https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@57fe23284a/ddlc/tankclub/part-" + n);
-}
+window.__parts = [
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/07cf45a7875db843742ef48747cd91c5_part-00.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/54dcf6968275842ae516034b53d42322_part-01.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/4f205fad8b86a1e2561feb56e1fe7f8b_part-02.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/369405c1b71b2be95370611c3e3d3a79_part-03.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/320094411d27f7f1f97ea23e6b178365_part-04.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/33a6684795f29b3be4a8e6709198ad9b_part-05.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/324f60da90da6d30e9dbedb8217b7f6a_part-06.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/0d6e95c270ed78e82cc81bec90de56e0_part-07."
+];
 window.gameZipURL = "";
 window.__ugsBooted = false;
 function ugsBoot() {
