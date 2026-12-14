@@ -1071,14 +1071,15 @@ var UG = (function () {
 
 <script>
 (function () {
-    var t = Date.now();
-    var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@8feed891c9c5097327398cc97d42b00717a594d3/entertainment.js";
-    s.onerror = function () {
-        s.onerror = function () { s.onerror = null; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/entertainment.js?t=" + t; };
-        s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/entertainment.js?v=" + t;
-    };
-    document.body.appendChild(s);
+    var BASE = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
+    // Newest list first; if it will not load, use the previous one.
+    function load(commit, next) {
+        var s = document.createElement("script");
+        s.src = BASE + commit + "/entertainment.js";
+        if (next) { s.onerror = function () { s.remove(); load(next); }; }
+        document.body.appendChild(s);
+    }
+    load("a054cdfac72f849e39d20f78704e0c50e7e9c841", "8feed891c9c5097327398cc97d42b00717a594d3");
 })();
 <\/script>
 
