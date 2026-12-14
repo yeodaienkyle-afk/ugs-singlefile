@@ -808,7 +808,7 @@ let files = [
   "cldokidokiliteratureclub",
   "cldokidokitankclub",
   "cldokisinvadepoland",
-  "clbecauseilikepinkandblue",
+  "cldokidokibecauseilikepinkandblue",
   "cldomeromantik",
   "clDominoes",
   "cldonkeykong",
@@ -3572,7 +3572,7 @@ const lower = file.toLowerCase();
         const btn = document.createElement("input");
         btn.type = "button";
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
-        if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "clbecauseilikepinkandblue") btn.value += " (dokidokiliteratureclub)";
+        if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
           /* play gate: agree once per launch before the game loads */
           if (!window.__ugPlayOK) { __ugShowPlayGate(file, btn); return; }
