@@ -2,9 +2,6 @@
 
 A Doki Doki Literature Club mod by **Doki Doki DaEs!** (romance / drama, very short, full release Jun 21, 2026).
 
-- listing: https://dokimods.me/mods/because-i-like-pink-and-blue
-- download: https://www.mediafire.com/file/e7z8333wuz3bb3b/BecauseIlikePinkandBlue-Renpy7Mod.zip/file
-- `index.html` in this folder is the hub page for it (`thumbnail.jpg` is the cover art)
 
 ## The build
 
