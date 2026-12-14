@@ -3570,6 +3570,7 @@ const lower = file.toLowerCase();
         const btn = document.createElement("input");
         btn.type = "button";
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
+        if (file === "cldokidokitankclub") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
           /* play gate: agree once per launch before the game loads */
           if (!window.__ugPlayOK) { __ugShowPlayGate(file, btn); return; }
