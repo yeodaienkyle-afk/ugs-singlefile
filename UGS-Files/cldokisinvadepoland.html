@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<title>The Dokis Invade Poland</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
+#canvas,#overlayDiv{position:absolute;top:0;left:0;width:100%;height:100%;border:0 none}
+#overlayDiv{pointer-events:none}
+#presplash{display:none}
+#status{position:absolute;top:45%;left:0;right:0;text-align:center;z-index:10;padding:0 16px}
+#start{font-size:18px;padding:12px 24px;cursor:pointer}
+.hidden{visibility:hidden}
+#statusDiv,#inputDiv{position:absolute;top:0;left:0;right:0;margin:auto;width:50%;min-width:300px;padding:10px;background:rgba(0,0,0,.75);z-index:11}
+#statusTextDiv{max-height:40vh;overflow:auto;font-size:14px}
+#statusProgress{width:100%}
+#ContextContainer{position:absolute;left:0;top:0;z-index:12}
+#ContextContainer.shown{background:rgba(0,0,0,.6);padding-right:6px}
+#ContextButton{font-size:xx-large;padding:10px;cursor:pointer;opacity:.6}
+#ContextMenu a{display:block;color:#ddd;margin:8px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<div id="overlayDiv"></div>
+<img id="presplash" alt="">
+<div id="status"><button id="start">Play The Dokis Invade Poland (about 300 MB download)</button></div>
+<div id="ContextContainer"><a id="ContextButton">&#8801;</a>
+  <div id="ContextMenu" style="display:none">
+    <input id="ID_SavegamesImport" type="file" accept="application/zip" onchange="onSavegamesImport(this)" style="display:none">
+    <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Import Saves</a>
+    <a href="javascript:onSavegamesExport();">Export Saves</a>
+    <a href="javascript:FSDownload('/log.txt','text/plain');">Download Log</a>
+  </div>
+</div>
+<div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
+<div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText" type="text"></form></div>
+<script>
+var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/";
+var ENGINE = RAW + "main/dokiinvadepoland/engine/";   // Ren'Py 8.5.2 web
+var MOD = RAW + "main/dokiinvadepoland/poland.bin";   // the mod, plus the zip index
+// The original game archives are read out of the Tank Club parts already in this repo.
+var BASE = RAW + "c9f496b6fa7bd9ed64d3378f79416babd6a1c6f8/ddlc/tankclub/part-";
+var PART = 19500000;
+var RANGES = [[67216105, 202325796], [13554, 65206011], [66215472, 67198874]];
+var st = document.getElementById("status");
+
+function get(url, tries) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) { throw new Error("HTTP " + r.status); }
+    return r.blob();
+  }).catch(function (e) {
+    if (tries > 1) { return get(url, tries - 1); }
+    throw new Error(e.message + " for " + url.split("/").pop());
+  });
+}
+
+// GitHub serves .js as plain text, so re-label it before running it.
+function script(blob) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    s.src = URL.createObjectURL(new Blob([blob], { type: "text/javascript" }));
+    s.onload = resolve;
+    s.onerror = function () { reject(new Error("engine script blocked")); };
+    document.body.appendChild(s);
+  });
+}
+
+async function start() {
+  try {
+    var need = [];
+    RANGES.forEach(function (r) {
+      for (var i = Math.floor(r[0] / PART); i <= Math.floor((r[1] - 1) / PART); i++) {
+        if (need.indexOf(i) < 0) { need.push(i); }
+      }
+    });
+    var parts = {}, next = 0, done = 0;
+    st.textContent = "Downloading game 0/" + need.length;
+    async function worker() {
+      while (next < need.length) {
+        var i = need[next++];
+        parts[i] = await get(BASE + ("00" + i).slice(-3), 3);
+        st.textContent = "Downloading game " + (++done) + "/" + need.length;
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    var pieces = [];
+    RANGES.forEach(function (r) {
+      for (var i = Math.floor(r[0] / PART); i <= Math.floor((r[1] - 1) / PART); i++) {
+        pieces.push(parts[i].slice(Math.max(r[0] - i * PART, 0), Math.min(r[1] - i * PART, PART)));
+      }
+    });
+    st.textContent = "Downloading mod...";
+    pieces.push(await get(MOD, 3));
+    window.gameZipURL = URL.createObjectURL(new Blob(pieces, { type: "application/zip" }));
+    st.textContent = "Starting engine...";
+    window.Module = { locateFile: function (name) { return ENGINE + name; } };
+    var pre = await get(ENGINE + "renpy-pre.js", 3);
+    var main = await get(ENGINE + "renpy.js", 3);
+    await script(pre);
+    await script(main);
+    st.style.display = "none";
+  } catch (e) {
+    st.textContent = "Could not load the game: " + e.message;
+  }
+}
+document.getElementById("start").onclick = start;
+</script>
+</body>
+</html>

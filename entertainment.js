@@ -807,6 +807,7 @@ let files = [
   "cldogeminer2",
   "cldokidokiliteratureclub",
   "cldokidokitankclub",
+  "cldokisinvadepoland",
   "cldomeromantik",
   "clDominoes",
   "cldonkeykong",
