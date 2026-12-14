@@ -1071,15 +1071,41 @@ var UG = (function () {
 
 <script>
 (function () {
-    var BASE = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
-    // Newest list first; if it will not load, use the previous one.
-    function load(commit, next) {
-        var s = document.createElement("script");
-        s.src = BASE + commit + "/entertainment.js";
-        if (next) { s.onerror = function () { s.remove(); load(next); }; }
-        document.body.appendChild(s);
+    var REPO = "yeodaienkyle-afk/ugs-singlefile";
+    var CDN = "https://cdn.jsdelivr.net/gh/" + REPO + "@";
+    var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/entertainment.js";
+    // Last known-good lists, newest first. Only used if the fresh copy will not load.
+    var FALLBACK = ["0d5bf54f60509f2aec589904b9a6d8e1a2aa04cc", "e2ea7ab6d6b14d9bd8d9b4dc5470f9e3a80c66ea"];
+
+    // Try each url in order, stop at the first one that runs.
+    function load(list) {
+        var i = 0;
+        (function next() {
+            if (i >= list.length) return;
+            var s = document.createElement("script");
+            s.src = list[i++];
+            s.onerror = function () { s.remove(); next(); };
+            document.body.appendChild(s);
+        })();
     }
-    load("0d5bf54f60509f2aec589904b9a6d8e1a2aa04cc", "e2ea7ab6d6b14d9bd8d9b4dc5470f9e3a80c66ea");
+
+    function loadFresh(sha) {
+        var list = [];
+        if (sha) list.push(CDN + sha + "/entertainment.js");
+        list.push(RAW + "?t=" + Date.now());
+        for (var i = 0; i < FALLBACK.length; i++) list.push(CDN + FALLBACK[i] + "/entertainment.js");
+        load(list);
+    }
+
+    // Auto update: ask GitHub for the newest commit that touched entertainment.js,
+    // so a freshly pushed list is picked up without editing this page again.
+    var started = false;
+    var timer = setTimeout(function () { if (!started) { started = true; loadFresh(null); } }, 5000);
+    fetch("https://api.github.com/repos/" + REPO + "/commits?path=entertainment.js&per_page=1", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (j) { return (j && j[0] && j[0].sha) || null; })
+        .catch(function () { return null; })
+        .then(function (sha) { if (started) return; started = true; clearTimeout(timer); loadFresh(sha); });
 })();
 <\/script>
 
