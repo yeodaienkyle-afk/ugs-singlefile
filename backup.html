@@ -416,7 +416,7 @@ document.addEventListener("DOMContentLoaded", function () {
             script.id = "fallback-script";
 
             script.src =
-                "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/codeorn.js?t=" + Date.now();
+                "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/fallback.js?t=" + Date.now();
 
             script.onload = function () {
                 console.log("Fallback script loaded.");
@@ -426,7 +426,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 script.onerror = null;
                 console.warn("Primary fallback failed, trying bubbls mirror.");
                 script.src =
-                    "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/codeorn.js?t=" + Date.now();
+                    "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/fallback.js?t=" + Date.now();
             };
 
             document.body.appendChild(script);

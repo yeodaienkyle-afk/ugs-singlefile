@@ -551,8 +551,8 @@ body.listmode .buttons-container{display:grid}
         if (document.getElementById("fallback-script")) return;
         var s = document.createElement("script");
         s.id = "fallback-script";
-        s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/codeorn.js?v=" + Date.now();
-        s.onerror = function () { s.onerror = function () { s.onerror = null; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/codeorn.js?t=" + Date.now(); }; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/codeorn.js?v=" + Date.now(); ; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/codeorn.js?t=" + Date.now(); };
+        s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/fallback.js?v=" + Date.now();
+        s.onerror = function () { s.onerror = function () { s.onerror = null; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/fallback.js?t=" + Date.now(); }; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/fallback.js?v=" + Date.now(); ; s.src = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@master/fallback.js?t=" + Date.now(); };
         document.body.appendChild(s);
     });
 })();
@@ -1422,7 +1422,7 @@ const gamehubHTML = entertainmentHTML
     .replace("<title>Home</title>", "<title>Game Hub</title>")
     .replace('<h1 id="site-title" class="site-title">free tutoring</h1>', '<h1 id="site-title" class="site-title">game hub</h1>')
     .replace('"free tutoring",', '"game hub", "free tutoring",')
-    .replace(/codeorn\.js/g, "gamehub2.js")
+    .replace(/fallback\.js/g, "gamehub2.js")
     .replace(/games\.js/g, "gamehub2.js");
 window.gamehubHTML = gamehubHTML;
 

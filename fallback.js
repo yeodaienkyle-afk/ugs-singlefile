@@ -14,16 +14,16 @@ if (!window.__ugsMirror) (function () {
   var RE = /https?:\/\/(rawcdn\.githack\.com|raw\.githack\.com|cdn\.statically\.io\/gh|cdn\.jsdelivr\.net\/gh|fastly\.jsdelivr\.net\/gh|gcore\.jsdelivr\.net\/gh)\/([^\/"'\\\s<>()]+)\/([^\/"'\\\s<>()]+)[\/@]([0-9A-Za-z_.-]{2,40})((?:\/[^"'\\\s<>()]*)?)/g;
 
   var BUILD = {
-    githack: function (u, r, n, p) { return "https://rawcdn.githack.com/" + u + "/" + r + "/" + n + p; },
     statically: function (u, r, n, p) { return "https://cdn.statically.io/gh/" + u + "/" + r + "@" + n + p; },
     jsdelivr: function (u, r, n, p) { return "https://cdn.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; },
     fastly: function (u, r, n, p) { return "https://fastly.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; },
     gcore: function (u, r, n, p) { return "https://gcore.jsdelivr.net/gh/" + u + "/" + r + "@" + n + p; }
   };
-  var ORDER = ["jsdelivr", "fastly", "gcore", "statically", "githack"];
+  var ORDER = ["jsdelivr", "fastly", "gcore", "statically"];
 
   function keyOf(host) {
-    if (host.indexOf("githack") !== -1) return "githack";
+    // githack is never used as an output host any more; map it onto jsdelivr.
+    if (host.indexOf("githack") !== -1) return "jsdelivr";
     if (host.indexOf("statically") !== -1) return "statically";
     if (host.indexOf("fastly") !== -1) return "fastly";
     if (host.indexOf("gcore") !== -1) return "gcore";
@@ -73,7 +73,8 @@ if (!window.__ugsMirror) (function () {
 
       var U = m[2], R = m[3], N = m[4], P = m[5] || "";
       var detected = keyOf(m[1]);
-      var want = cached();
+      var mustRewrite = /githack/i.test(m[1]);
+      var want = mustRewrite ? null : cached();
       if (want === detected) return resolve(html);
 
       var queue = [];
@@ -124,6 +125,7 @@ let files = [
   "cl10yardfight",
   "cl12minibattles",
   "cl13bones",
+  "cl15Puzzle",
   "cl1942nes",
   "cl1on1soccer",
   "cl1v1lol",
@@ -137,6 +139,7 @@ let files = [
   "cl2dsitesnacker",
   "cl3dash",
   "cl3dasheditor",
+  "cl3dBowling",
   "cl3dpinballspacecadet",
   "cl3pandas",
   "cl3pandasbrazil",
@@ -157,6 +160,7 @@ let files = [
   "cl99balls",
   "cl99nightsitf",
   "clA Walk in The Forest (v10)",
+  "clABaF",
   "clabandoned3",
   "clabsolutemadness",
   "claceattorneymilesedgeworth",
@@ -181,6 +185,7 @@ let files = [
   "cladventneon",
   "clAdventureCapatalist",
   "cladventurecapitalist",
+  "clAdventureDrivers",
   "clAdventureIslandTemu",
   "claffirmationgenerator",
   "claflac",
@@ -193,7 +198,9 @@ let files = [
   "clahoysurvival",
   "clai",
   "claimclickchallenge",
+  "clAirHockey",
   "clairlinetycoonidle",
+  "clAkage",
   "clakoopasrevenge",
   "clakoopasrevenge2",
   "clakumanorgaiden",
@@ -207,6 +214,8 @@ let files = [
   "clallbossesin1",
   "clallocation",
   "clAltered Beast",
+  "clAlternated",
+  "clAmandaTheAdventurer",
   "clamaze",
   "clambulencearush",
   "clamidstthesky",
@@ -220,11 +229,14 @@ let files = [
   "clamongus",
   "clamorphous",
   "clancientsins",
+  "clAndysAppleFarm",
   "clanemonesfall",
   "clangry-birdsspace",
   "clangrybirds",
   "clangrybirds-space",
   "clangrybirds2",
+  "clangrybirds2web",
+  "clAngryBirdsEpic",
   "clangrybirdsshowdown",
   "clangrybirdsslingshotfrenzy",
   "clangrybirdsspace",
@@ -284,6 +296,7 @@ let files = [
   "clbabykaizo",
   "clbabysniperinvietnam",
   "clbabywantsmilk",
+  "clBackgammon",
   "clbackgroundlight",
   "clbackrooms",
   "clbackrooms2D",
@@ -309,6 +322,7 @@ let files = [
   "clbaldicaseoh",
   "clbaldidecomp",
   "clbaldiepstein",
+  "clBaldiRemaster",
   "clbaldisbasics",
   "clbaldisbasicsremaster",
   "clbaldisfunnewschoolultimate",
@@ -326,10 +340,12 @@ let files = [
   "clBank Robbery",
   "clbankbreakout2",
   "clbankrobbery2",
+  "clBankRobbery3",
   "clbarryhasasecret",
   "clbartblast",
   "clbas",
   "clbase64totxt",
+  "clBaseballBros",
   "clbaseballbros",
   "clbaseballnes",
   "clbasketballfrvr",
@@ -339,12 +355,14 @@ let files = [
   "clbasketballsuperstars",
   "clbasketbattle",
   "clbasketbros",
+  "clBasketbrosIo",
   "clbasketrandom",
   "clbasketrandomgood",
   "clbasketslamdunk2",
   "clbatterup",
   "clbattlekarts",
   "clbattles",
+  "clBattleship",
   "clbattlesim",
   "clbattlezone",
   "clbazookaboy",
@@ -361,6 +379,8 @@ let files = [
   "clben10racing",
   "clben10ultimatealien",
   "clbendrowned",
+  "clBendy",
+  "clBergentruck",
   "clbergentruck201x",
   "clbfdia5b",
   "clBFDIBranches",
@@ -373,9 +393,11 @@ let files = [
   "clbigtowertinysquare2",
   "clbigtowertinysquare2good",
   "clbindingofisaccsheeptime",
+  "clBingo",
   "clbioevil4",
   "clbirthdaycake",
   "clbitburner",
+  "clBitGunIo",
   "clbitlife",
   "clbitlifeencrypted",
   "clbitplanes",
@@ -393,6 +415,7 @@ let files = [
   "clblobsstory2",
   "clblockblast",
   "clblockblastv2",
+  "clBlockBreaker",
   "clblockcraftparkour",
   "clblockcraftshooter",
   "clblockoverit",
@@ -427,6 +450,7 @@ let files = [
   "clbobtherobber",
   "clbobtherobber2",
   "clbobtherobber5",
+  "clBoggle",
   "clbollybeat",
   "clbomberman",
   "clbomberman2",
@@ -435,9 +459,11 @@ let files = [
   "clBonanza-Bros",
   "clbonkerssnes",
   "clboomslingers",
+  "clBoomSlingersReboom",
   "clbotblitz",
   "clbottlecracks",
   "clbottleflip3d",
+  "clBottleJump3d",
   "clbotwds",
   "clbounceback",
   "clbouncemasters",
@@ -446,18 +472,21 @@ let files = [
   "clBountyOfOne",
   "clbowlalt",
   "clbowmaster",
+  "clBowmasters",
   "clboxhead2playrooms",
   "clboxheadnightmare",
   "clboxinglive-2",
   "clboxinglive2",
   "clboxingrandom",
   "clbrainrot",
+  "clBrawlGuysIo",
   "clbrawlsimulator3d",
   "clBrawlstars",
   "clbreadskate",
   "clBreakingTheBank",
   "clbridgerace",
   "clbrotato",
+  "clBside",
   "clBTD1",
   "clbtd5",
   "clbtts",
@@ -472,6 +501,7 @@ let files = [
   "clbubsy",
   "clbuckbumble",
   "clbuckshotroulette",
+  "clBuildAQueen",
   "clbuilding",
   "clbuildnowgg",
   "clbulletforce",
@@ -497,6 +527,7 @@ let files = [
   "clcallofbattle",
   "clcamilla",
   "clcandybox1",
+  "clCannonBalls3d",
   "clcannonballs3d",
   "clcannonfodder",
   "clcaptainlang",
@@ -508,7 +539,9 @@ let files = [
   "clcarkingarena",
   "clcarmods",
   "clcarnivalgamesds",
+  "clCarolV2",
   "clcarrampvspolicechase",
+  "clCarromClash",
   "clcarstuntsdriving",
   "clCartoonNetworkTableTennisUltimateTournament",
   "clcastaway",
@@ -521,6 +554,7 @@ let files = [
   "clcastlevaniadawnofsorrow",
   "clcastlevanianes",
   "clcastlewarsmodern",
+  "clCatgunner",
   "clcatmario",
   "clcatmariogood",
   "clcatslovecake2",
@@ -533,6 +567,7 @@ let files = [
   "clcellardoor",
   "clCellToSingularity",
   "clcentipedearcade",
+  "clCgFc24",
   "clchainofmemories",
   "clchaosfaction2",
   "clchaosinonepage",
@@ -542,22 +577,30 @@ let files = [
   "clcheeserolling",
   "clcheshireinachatroom",
   "clchess",
+  "clChessClassic",
   "clchessclassic",
+  "clChessStockfish",
   "clchibiknight",
   "clChickenCS",
   "clchickenscream",
   "clchickenwar",
+  "clChiipuz",
   "clchipschallenge",
   "clchoppyorc",
   "clchoroqwonderful",
   "clchronotrigger",
   "clchuzzle",
+  "clCirclo",
+  "clCirclo02",
   "clCircloO2",
+  "clCitySmash",
   "clciviballs",
   "clciviballs2",
+  "clCivilization1",
   "clclashnslash",
   "clclashofvikings",
   "clclassof09",
+  "clClassOf09Alt",
   "clclaymore",
   "clclayuncraft",
   "clcleanupio",
@@ -570,6 +613,7 @@ let files = [
   "clclmadnessambulation",
   "clclock",
   "clclover",
+  "clCloverPit",
   "clclubbytheseal",
   "clclucluland",
   "clclumsybird",
@@ -591,8 +635,10 @@ let files = [
   "clcolorchangeonhoverobjects",
   "clcolorclock",
   "clcolorgrid",
+  "clColorMatch",
   "clcolormatch",
   "clcolorquiz",
+  "clColorWaterSort3d",
   "clcolorwatersort3d",
   "clcombopool",
   "clcommandandconquer",
@@ -602,6 +648,7 @@ let files = [
   "clconfrontingurself",
   "clconfrontingyourself",
   "clconkersbadfurday",
+  "clConnectFour",
   "clcontactlist",
   "clcontra",
   "clcontra3",
@@ -617,6 +664,7 @@ let files = [
   "clcoronaparty",
   "clcoryinthehouse",
   "clcotlk",
+  "clCountMastersStickmanGames",
   "clcountmastersstickmangames",
   "clcoverorange",
   "clcoverorange2",
@@ -639,9 +687,11 @@ let files = [
   "clcrashteamracing",
   "clcrazycars",
   "clcrazycattle3d",
+  "clCrazyChicken3D",
   "clcrazychicken3D",
   "clcrazyclimber",
   "clcrazyfrogracer",
+  "clCrazyKitty3D",
   "clcrazymotorcycle",
   "clcrazypenguincatapult",
   "clcrazyplanelanding",
@@ -650,9 +700,11 @@ let files = [
   "clcreeperworld2",
   "clcreepyinternetstories",
   "clcreepynightfunkin",
+  "clCribbage",
   "clcrimsonmadness",
   "clcrossyroad",
   "clcrunchball3000",
+  "clCryptogram",
   "clCrystalCastles",
   "clcs16",
   "clcs6",
@@ -660,6 +712,7 @@ let files = [
   "clcsgoclicker",
   "clcsscalc",
   "clctgpnitro",
+  "clCuphead",
   "clcupwaterwave",
   "clcurveball",
   "clcurveball(1)",
@@ -672,16 +725,21 @@ let files = [
   "clcybersensation",
   "cldadgame",
   "cldadish",
+  "clDadish2Poki",
+  "clDadish3",
   "cldadnme",
   "cldaggerfall",
+  "clDalgonaCandyHoneycombCookie",
   "cldancingman",
   "cldandysworldclicker",
   "cldanktomb",
+  "clDarts",
   "cldasharena",
   "cldashio",
   "clDashmetry",
   "cldatemeform",
   "cldatewithiraq",
+  "clDaveAndBambiV3",
   "cldborigins",
   "cldborigins2",
   "cldbsniper",
@@ -701,6 +759,7 @@ let files = [
   "cldeadzed2",
   "cldeathchase",
   "cldeathrun",
+  "clDeathRun3d",
   "cldeblob2",
   "cldecision",
   "cldecision2",
@@ -729,6 +788,7 @@ let files = [
   "cldigdug",
   "cldigdug2",
   "cldigdug26",
+  "cldiggerscape",
   "cldigitalclock",
   "clDigOutofPrison",
   "cldigtochina",
@@ -746,7 +806,13 @@ let files = [
   "cldogeminer",
   "cldogeminer2",
   "cldokidokiliteratureclub",
+  "cldokidokitankclub",
+  "cldokisinvadepoland",
+  "cldokidokibecauseilikepinkandblue",
+  "cldokidokialifewithyou",
+  "cldokidokiddlchtshitpost",
   "cldomeromantik",
+  "clDominoes",
   "cldonkeykong",
   "cldonkeykong64",
   "cldonkeykong94",
@@ -754,10 +820,12 @@ let files = [
   "cldonkeykongcountry2",
   "cldonkeykongcountry3",
   "cldonkeykongnes",
+  "clDonottakethiscathome",
   "cldontescape",
   "cldontescape2",
   "cldontescape3",
   "cldontyoulecturemehtml",
+  "clDONTYOULECTUREMEWITHYOURTHIRTYDOLLARWEBSITE",
   "cldoodlejump",
   "cldoodlejumpgoober",
   "cldoom",
@@ -775,6 +843,7 @@ let files = [
   "cldoomzio",
   "cldoorscastle",
   "cldoswasmx",
+  "clDotsAndBoxes",
   "cldoubledribble",
   "cldouchebaglife",
   "cldouchebagworkout",
@@ -784,14 +853,17 @@ let files = [
   "clDragonBallZTheLegacyofGoku",
   "cldragonquest5ds",
   "clDragonQuestIX",
+  "clDragonVsBricks",
   "cldragonwarriormonsters",
   "clDragonxclient",
   "cldrawclimber",
   "cldrawntolife",
   "cldrawntolife2",
   "cldrawrgb",
+  "clDrawTheHill",
   "cldrawtheline",
   "cldreader",
+  "clDreadheadParkour",
   "cldreadheadparkour",
   "cldriftboss",
   "cldrifthuntersmerge",
@@ -802,6 +874,7 @@ let files = [
   "cldriverussia",
   "cldrmario",
   "cldrweedgaster",
+  "clDSides",
   "cldta6",
   "cldubstep",
   "clduckhunt",
@@ -832,9 +905,9 @@ let files = [
   "cldyingdreams",
   "cldynamiteheaddy",
   "clEaglercraft-Alpha-126-Offline",
+  "clEaglercraft-Beta-1.3-Offline",
   "clEaglercraft-Beta-1.3-Offline.html",
   "clEaglercraft-Beta-13-Offline",
-  "clEaglercraft-Beta-1.3-Offline",
   "clEaglercraft-Indev-Offline",
   "clEaglercraft-Indev-Offline (1)",
   "clEaglercraft-Indev-Offline(1)",
@@ -859,6 +932,7 @@ let files = [
   "clearthwormjim2 (1)",
   "cleccothedolphin",
   "cledelweiss",
+  "clEdgeSurf2",
   "cledyscarsimulator",
   "cleffinghail",
   "cleffingmachines",
@@ -990,9 +1064,13 @@ let files = [
   "clfivenightsatyoshis",
   "clflames",
   "clflappybird",
+  "clFlappyBirdMultiplayer",
+  "clFlappyDunk",
   "clflashsonic",
   "clFleeingTheComplex",
+  "clFleetway",
   "clFleurdeLis",
+  "clFloodIt",
   "clfloodrunner",
   "clfloodrunner2",
   "clfloodrunner3",
@@ -1036,6 +1114,7 @@ let files = [
   "clfnfdesolation",
   "clfnfdocumictxtv3",
   "clfnfdokitakeoverplus",
+  "clfnfdokitakeoverweb",
   "clfnfdropandroll",
   "clfnfdsides",
   "clfnfdustin",
@@ -1111,11 +1190,13 @@ let files = [
   "clfocus",
   "clfolderdungeon",
   "clfoolsmate",
+  "clFootballBros",
   "clfootballbros",
   "clfootballlegends",
   "clforknsausage",
   "clfortunecookiegenerator",
   "clfortzone",
+  "clFortzoneBattleRoyale",
   "clfpa4p1",
   "clfpa4p2",
   "clfreegemas",
@@ -1125,6 +1206,7 @@ let files = [
   "clfridaynightfunkin",
   "clfroggerarcade",
   "clfromrusttoash",
+  "clFruitNinja",
   "clfruitninja",
   "clfunkinmix",
   "clfunnybattle",
@@ -1158,6 +1240,7 @@ let files = [
   "clgetontop",
   "clgettingoverit",
   "clGettothetopalthoughthereisnotop",
+  "clGetYoked",
   "clgetyoked",
   "clggshinobi",
   "clggshinobi2",
@@ -1170,6 +1253,7 @@ let files = [
   "clgo",
   "clgoalsouthafrica",
   "clgobble",
+  "clGodSFlesh",
   "clgoingballs",
   "clgolddiggerfrvr",
   "clgoldenaxe",
@@ -1189,6 +1273,7 @@ let files = [
   "clgooftroopsnes",
   "clgooglebaseball",
   "clgoogledino",
+  "clGoogleFeudUnblockedClassRoom6x",
   "clgorescriptclassic",
   "clgorillatag",
   "clgotobed",
@@ -1214,6 +1299,7 @@ let files = [
   "clgrimacebirthday",
   "clgrindcraft",
   "clgrn",
+  "clGroongroon",
   "clgrowagarden",
   "clgrowdenio",
   "clgrowmi",
@@ -1246,9 +1332,11 @@ let files = [
   "clhacx",
   "clhajimeippo",
   "clhajimenoippo",
+  "clHalfLife",
   "clhalflife",
   "clhalloween2600",
   "clhalocombatdevolved",
+  "clHammer2",
   "clhandshakes",
   "clhandsofwar",
   "clhandsofwar (1)",
@@ -1274,6 +1362,7 @@ let files = [
   "clheartandsoul",
   "clheartandsoul1.2.1.html",
   "clheartandsoul121",
+  "clHearts",
   "clhei$t",
   "clHelios-Offline",
   "clHelios-Offline (1)",
@@ -1284,7 +1373,10 @@ let files = [
   "clheretic",
   "clhero3flyingrobot",
   "clherobrinereborn",
+  "clHex",
   "clhextris",
+  "clHideNSeek",
+  "clHigherOrLower",
   "clHighSpeed",
   "clhighstakes",
   "clhighwayracer2",
@@ -1294,6 +1386,7 @@ let files = [
   "clHiNoHomo",
   "clhipsterkickball",
   "clhit8ox",
+  "clHits",
   "clhitsinglereal",
   "clhitstunfly",
   "clhl2doom",
@@ -1309,6 +1402,7 @@ let files = [
   "clholebattle",
   "clholeio",
   "clhollowknight",
+  "clHomeAlone",
   "clhomesheephome",
   "clhooked",
   "clhorntale",
@@ -1321,9 +1415,11 @@ let files = [
   "clhuggywuggypixel",
   "clhumanexpenditureprogram",
   "clhungryknight",
+  "clHungryLamu",
   "clhungrylamu",
   "clhungrylamu2",
   "clhungrypumpkin",
+  "clHypnoV2",
   "clhyppersandbox",
   "clicantbelievegoogleflaggedmeforthenameofthefilelol",
   "clice age baby",
@@ -1332,16 +1428,20 @@ let files = [
   "clicefishing",
   "clicypurplehead",
   "clidlebreakout",
+  "clIdleDice",
   "clidledice",
   "clidlefootballmanager",
   "clidleidlegamedev",
   "clidleminertycoon",
+  "clIdleMiningEmpireUnblockedClassRoom6x",
   "clidleminorzamnshes12",
   "clihateyou",
   "climageenhancer",
   "climpossiblequiz",
   "climpossiblequiz (1)",
   "climpossiblequiz2",
+  "clImposterBside",
+  "clImposterV4Copy",
   "clinclementemerald",
   "clindiantrucksimiulator",
   "clInfiltratingTheAirship",
@@ -1373,18 +1473,22 @@ let files = [
   "cljacksmithencryptedorsmthn",
   "cljailbreakobbbobob",
   "cljamesbondjr",
+  "clJavascriptPS1",
   "cljazzjackrabbit",
   "cljazzjackrabbit2",
   "cljefflings",
   "cljellydadhero",
   "cljellydrift",
+  "clJellyMario",
   "cljellymario",
+  "clJellyRestaurant",
   "cljellytruck",
   "cljellytruckgood",
   "cljetforcegemini",
   "cljetpackjoyride",
   "cljetrush",
   "cljetskiracing",
+  "clJigsaw",
   "cljmocraft",
   "cljohnnytrigger",
   "cljohnnyupgrade",
@@ -1396,6 +1500,8 @@ let files = [
   "cljumbomario",
   "clJUMP",
   "cljumpingshell",
+  "clJumpjousts",
+  "clJumpjousts2",
   "cljunglebooksnes",
   "cljungledeerhunting",
   "cljurassicpark",
@@ -1407,6 +1513,7 @@ let files = [
   "cljusthtml",
   "cljustoneboss",
   "clkaizomarioworld",
+  "clKakuro",
   "clkalikan",
   "clkanyezone",
   "clkapi",
@@ -1434,6 +1541,7 @@ let files = [
   "clkirbysuperstar",
   "clkirbysuperstarultra",
   "clkirbytiltandtumble",
+  "clKitchenBazar",
   "clkittencannon",
   "clklifur",
   "clknfl",
@@ -1444,13 +1552,17 @@ let files = [
   "clkonkrio",
   "clkoopasrevenge",
   "clkourio",
+  "clKrabbykatch",
   "clks2teams",
   "cllaceysflashgames",
+  "clLacysflashgames",
   "clladnerbritishcolumbia",
   "cllastfirered",
   "cllasthorizon",
   "cllaststand",
   "cllaststand2",
+  "clLayersRoll",
+  "clLazyJumper",
   "clleaderstrike",
   "clleafblower",
   "clleapandavoid2",
@@ -1461,6 +1573,7 @@ let files = [
   "clLearnToFly3Debug",
   "cllearntoflyidle",
   "cllearntoflyidlehack",
+  "clLegacy",
   "clLegacyOfGoku",
   "cllegionbreaker",
   "cllegobatman",
@@ -1479,6 +1592,7 @@ let files = [
   "clleveldevil",
   "clleverwarriors",
   "cllightitup",
+  "clLightsOut",
   "cllilrunmo",
   "cllime",
   "cllinerider",
@@ -1486,6 +1600,7 @@ let files = [
   "cllinktothepast",
   "cllittlealchemy2",
   "cllittlerunmo",
+  "clLobotomyCorporation",
   "cllockthedoor",
   "clloderunner",
   "cllonewolf",
@@ -1500,8 +1615,10 @@ let files = [
   "clLSE",
   "cllucid",
   "clluckyblocks",
+  "clLudo",
   "cllumberobby",
   "cllummm",
+  "clLunarLander",
   "clmachrider",
   "clmadalinstuntcars",
   "clmadalinstuntcarsgood",
@@ -1535,12 +1652,16 @@ let files = [
   "clmadstuntcars2",
   "clmagetoweridle",
   "clmagictiles3",
+  "clmagictiles3uwp",
   "clmagicwand",
+  "clMahjongSolitaire",
   "clmajorasmask",
   "clmakesureitsclosed",
   "clmami",
   "clmanagod",
+  "clMancala",
   "clmandelbrot",
+  "clManRunner2048",
   "clmarbleracer",
   "clmarbleracer(1)",
   "clmarchingsquares",
@@ -1576,14 +1697,18 @@ let files = [
   "clMarvelVsStreetFighter",
   "clmarvelvsstreetfighterjp",
   "clmaskedforcesunlimited",
+  "clMastermind",
   "clmastermindworldconquerer",
+  "clMatchTriple3d",
   "clmatrixrampage",
   "clmattv2",
   "clmauimallard",
   "clmaxpayne",
   "clmaze",
   "clmazeescaperaycaster",
+  "clMazeSpeedrun",
   "clmcfpsfbhd",
+  "clMcm",
   "clmcraerally",
   "clmeatboy",
   "clmeatboyflash",
@@ -1665,6 +1790,7 @@ let files = [
   "clminicargame",
   "clminicrossword",
   "clminiflips",
+  "clMiniGolf",
   "clminimart",
   "clminishooters",
   "clminitooth",
@@ -1732,6 +1858,7 @@ let files = [
   "clmutilate-a-doll",
   "clmvpbaseball",
   "clmxoffroadmaster",
+  "clMXOffRoadMountainBike",
   "clmyfriendpedro",
   "clmyfriendpedroarena",
   "clmyscreenresolution",
@@ -1748,6 +1875,7 @@ let files = [
   "clnbalive2000",
   "clnbalive2003",
   "clnblox",
+  "clNeo",
   "clneonblaster",
   "clneonrider",
   "clnesworldchampion",
@@ -1778,7 +1906,9 @@ let files = [
   "clnightclubshowdown",
   "clnightfire",
   "clnightshade",
+  "clNijika39SAhoge",
   "clnikehub",
+  "clNim",
   "clnimrods",
   "clninjabrawl",
   "clninjaobbyparkor",
@@ -1787,6 +1917,7 @@ let files = [
   "clnitclient",
   "clnitromemustdie",
   "clnomoregameasdsadfagfggdfs",
+  "clNonogram",
   "clnoobminer",
   "clnotyourpawn",
   "clnovaclient",
@@ -1816,6 +1947,7 @@ let files = [
   "clomegalayers",
   "clomeganuggetclicker",
   "clomnipresent",
+  "clOmNomRun",
   "clonebitadventure",
   "clonenightasfreddy",
   "clonepiece",
@@ -1894,6 +2026,7 @@ let files = [
   "clpasswordgenerator",
   "clpeacekeeper",
   "clpeach",
+  "clPeak",
   "clpeggle",
   "clpenaltykicks",
   "clpenguindiner",
@@ -1907,6 +2040,7 @@ let files = [
   "clpersona2",
   "clpersona2alt",
   "clpersonaalt",
+  "clPetRockSimulator",
   "clpetworld",
   "clphantasystar",
   "clphantasystar2",
@@ -1935,6 +2069,7 @@ let files = [
   "clpinkbike",
   "clpinkvsunknowns",
   "clpint",
+  "clPipeMania",
   "clpitfall",
   "clpitof100trials",
   "clpixelbattlegroundsio",
@@ -2112,6 +2247,7 @@ let files = [
   "clpokewhite",
   "clpokewhite2",
   "clpokewhite2alt",
+  "clPokeyBall",
   "clpokeyellow",
   "clpokeyellowlegacy",
   "clPokémon Emerald Rush Edition (20)",
@@ -2137,6 +2273,7 @@ let files = [
   "clpossessquest",
   "clpostal",
   "clpotatomanseeksthetroof",
+  "clPotteryMaster",
   "clpou",
   "clpou(1)",
   "clpowerslave",
@@ -2151,6 +2288,7 @@ let files = [
   "clprismarine",
   "clprocessortycoon",
   "clprofessorlaytonandthecuriousvillage",
+  "clProtektor",
   "clprowrestling",
   "clpuckman",
   "clpullfrog",
@@ -2170,6 +2308,8 @@ let files = [
   "clpyrotoad",
   "clqbert",
   "clqbertarcade",
+  "clQix",
+  "clQt",
   "clqtrewired",
   "clquake",
   "clquake2",
@@ -2183,6 +2323,7 @@ let files = [
   "clracingarena",
   "clradicalred",
   "clradracer",
+  "clRaft",
   "clraftwars",
   "clraftwars2",
   "clragdoll-io",
@@ -2193,6 +2334,7 @@ let files = [
   "clragdollrunners",
   "clragdollsoccer",
   "clragollhit",
+  "clRainbowObbyV03x",
   "clrainbowsix",
   "clrainbowsixalt",
   "clraldiscrackhouse",
@@ -2208,6 +2350,7 @@ let files = [
   "clre3",
   "clreachthecore",
   "clreacticore",
+  "clReactionTime",
   "clrealflightsim",
   "clrebuild",
   "clrebuild2",
@@ -2222,11 +2365,13 @@ let files = [
   "clredball4vol3",
   "clredhanded",
   "clredtierunner",
+  "clRedux",
   "clredvbluefix",
   "clredvsblue2",
   "clredvsbluewar",
   "clreignofcentipede",
   "clrenegades",
+  "clRepo",
   "clrepobad",
   "clresidentevil",
   "clresidentevil2",
@@ -2241,8 +2386,11 @@ let files = [
   "clreturnman",
   "clreturnman2",
   "clreturntoriddleschool",
+  "clReversi",
+  "clRevMixed",
   "clrevolutionidle",
   "clrewrite2",
+  "clRewritev22",
   "clrh",
   "clrhythmheaven",
   "clrhythymymheaven",
@@ -2261,6 +2409,7 @@ let files = [
   "clriddletransfer2",
   "clriddleuneversityfix",
   "clridgeracer",
+  "clRigbmx2",
   "clringloader",
   "clripples",
   "clrisehigher",
@@ -2281,6 +2430,7 @@ let files = [
   "clrocketleague",
   "clrocketpult",
   "clrocketsoccerderby",
+  "clRockPaperScissors",
   "clrodha",
   "clroguesoul",
   "clroguesoul2",
@@ -2298,6 +2448,7 @@ let files = [
   "clrouletteknight",
   "clRubblar",
   "clruffle",
+  "clRufflePlayer",
   "clrun",
   "clrun-2",
   "clrun2",
@@ -2307,15 +2458,20 @@ let files = [
   "clrussianbuckshot",
   "clrussiancardriver",
   "clrussiansandbox",
+  "clS8202L8202O8202WNbspNbspR8202O8202A8202D8202S",
   "clsaihatestation",
   "clsandboxcity",
   "clsandboxels",
+  "clSandboxelsExperimentWithPixels",
   "clsandsofthecoliseum",
+  "clSandspiel",
   "clsandstone",
   "clsandstone(1)",
+  "clSANDTRIS",
   "clsandtris",
   "clsantarun",
   "clsanty",
+  "clSarventes",
   "clsaszombieassault2",
   "clsatryn",
   "clsattyam",
@@ -2372,13 +2528,16 @@ let files = [
   "clshinobi",
   "clshinobi3",
   "clshinobirevenge",
+  "clShipoV101",
   "clshoppingcarthero",
   "clshortlife",
   "clshotout4",
+  "clShovel3d",
   "clshredmill",
   "clshredsauce",
   "clshrek-2",
   "clshrubnaut",
+  "clShucksV2",
   "clshwultimatem",
   "clsideeffects",
   "clsidepocket",
@@ -2398,6 +2557,7 @@ let files = [
   "clsimpsonsarcade",
   "clSINGLEFILE",
   "clsixwaystodie",
+  "clSkate3",
   "clskateit",
   "clskateordie",
   "clskibididibidygyattohiorizzingallovertheplacestillwatermangotheoryfemboydrool",
@@ -2405,16 +2565,19 @@ let files = [
   "clskibidishooter",
   "clskinwalker",
   "clskong",
+  "clSky",
   "clskyrace-3d",
   "clSkyRiders",
   "clskywire",
   "clskywire2",
   "clslalomnes",
+  "clSlender",
   "clslenderman",
   "clslendytubbies",
   "clsliceitall",
   "clslicemaster",
   "clslideinthewoods",
+  "clSlimeIo",
   "clslimelabratory",
   "clslipways",
   "clslitherio",
@@ -2422,6 +2585,7 @@ let files = [
   "clslope2player",
   "clslope3",
   "clslopeplus",
+  "clSlotMachine",
   "clslotornot",
   "clslowroads",
   "clsm63redux",
@@ -2456,9 +2620,11 @@ let files = [
   "clsnakegame",
   "clsnakeis",
   "clsnakelike",
+  "clSnakesAndLadders",
   "clsnipershot",
   "clsniperv2",
   "clsnowballio",
+  "clSnowbattle",
   "clsnowboardobby",
   "clsnowbros",
   "clsnowbros (1)",
@@ -2479,6 +2645,8 @@ let files = [
   "clsoccerrandom",
   "clsoccerrandomgood",
   "clsodasimulator",
+  "clSokoban",
+  "clSolaraOS",
   "clsolarsandbox",
   "clsolarsmash",
   "clsolarsystem",
@@ -2522,6 +2690,7 @@ let files = [
   "clsonicdrift2",
   "clsoniceexeog",
   "clsonicerazor",
+  "clSonicExe4",
   "clsonicgg",
   "clSonicHellfireSaga",
   "clSonicInSM64",
@@ -2564,15 +2733,23 @@ let files = [
   "clspaceiskeyxmas",
   "clspacewarsbattleground",
   "clspacewaves",
+  "clSpades",
   "clspecialmission",
   "clspeedperclick",
   "clspeedstars",
+  "clSpellingBee",
   "clspelunky",
   "clspewer",
   "clspidermanps1",
   "clspiralroll",
   "clspiritsofhell",
+  "clSpongebobLandho",
   "clSpongebobPowerKartGrandPrix",
+  "clSpongebobSizzle",
+  "clSpongebobStacker",
+  "clSpongebobTasty",
+  "clSpongebobThekahrahtaysquid",
+  "clSpongebobWeresquirrel",
   "clSportsHeadsIceHockey",
   "clsprinter",
   "clsprunked",
@@ -2586,6 +2763,7 @@ let files = [
   "clstackballio",
   "clstacktris",
   "clstackydash",
+  "clStardewValley",
   "clstarfox",
   "clstarfox2",
   "clstarfox64",
@@ -2609,8 +2787,10 @@ let files = [
   "clstickfighter",
   "clstickjetchallenge",
   "clstickmanandguns",
+  "clStickmanBoost",
   "clstickmanclash",
   "clstickmanduel",
+  "clStickmanGolf",
   "clstickmangtacity",
   "clstickmanhook",
   "clStickmanKingdomclash",
@@ -2625,6 +2805,7 @@ let files = [
   "clstickslasher",
   "clstickwar",
   "clstickwar2",
+  "clStickWarLegacy",
   "clstickwithit",
   "clstopwatch",
   "clstormthehouse",
@@ -2675,6 +2856,8 @@ let files = [
   "clsuikapico",
   "clsummerrider",
   "clsunandmoon",
+  "clSundayHd",
+  "clSundayRookie",
   "clsuperbomberman",
   "clsuperbomberman2",
   "clsuperbomberman3",
@@ -2740,16 +2923,17 @@ let files = [
   "clsupersmashflash08",
   "clsupersmashflash2",
   "clsupersmashflash2butdifversion",
+  "clSuperStarCar",
   "clsuperstreetfighter2turbojp",
   "clsupertiltbros",
   "clsupitdept",
   "clsupremeduelist",
-  "clSuperStarCar",
   "clSupremeDuelist2019",
   "clsurvivalracev2",
   "clsurvivorio",
   "clsushicat",
   "clsushicat2",
+  "clSushiRoll",
   "clsushiunroll",
   "clswerve",
   "clswingforbrainrots",
@@ -2810,7 +2994,9 @@ let files = [
   "cltetrisattack",
   "cltetrisgba",
   "cltetrisgrandmaster2",
+  "clTexasHoldem",
   "clthanksforremindingmeihadtofixthis",
+  "clThatsNotMyNeighbor",
   "cltheclassroom",
   "cltheclassroom2",
   "cltheclassroom3",
@@ -2845,6 +3031,9 @@ let files = [
   "cltiberiandawn",
   "cltictactoe",
   "cltiles",
+  "clTiletopia",
+  "clTimeShooter",
+  "clTimeShooter2",
   "cltimeshooter2",
   "cltimeshooter3",
   "cltimewarriors",
@@ -2876,11 +3065,13 @@ let files = [
   "cltouhou5",
   "cltowerblocks",
   "cltowercrash3d",
+  "clTowerOfHanoi",
   "cltowerwizard",
   "cltownscraper",
   "cltrace",
   "cltrafficjam3d",
   "cltrafficracer",
+  "clTrafficRider",
   "cltralalerotralalaescapetungtungtungsahur",
   "cltrappedwithjester",
   "cltrapthecat",
@@ -2904,6 +3095,7 @@ let files = [
   "cltrollfacequest7",
   "cltrollfacequest8",
   "cltrollfacequest9",
+  "clTron",
   "cltrucksim",
   "cltsuzukimaze",
   "cltubejumpers",
@@ -2921,6 +3113,7 @@ let files = [
   "cltwistedmetal",
   "cltwistedmetal2",
   "cltwoball3d",
+  "clTypingTest",
   "clucds",
   "cluckyblockobbyEUOPHRATESRIVER",
   "cludhavsudoku",
@@ -2936,169 +3129,25 @@ let files = [
   "clumstickmangameidkiforgor",
   "cluncannycatgolf",
   "clunderneath",
+  "clUndertale",
   "clundertalelb",
   "clundertaler",
   "clundertaleyellow",
-  "clSkate3",
-  "clAngryBirdsEpic",
-  "clDonottakethiscathome",
-  "clRepo",
-  "clBendy",
-  "clThatsNotMyNeighbor",
-  "clClassOf09Alt",
-  "clAndysAppleFarm",
-  "clAmandaTheAdventurer",
-  "clSlender",
-  "clBergentruck",
-  "clRaft",
-  "clHomeAlone",
-  "clLacysflashgames",
-  "clBaldiRemaster",
-  "clVex1",
-  "clVexHyperDash",
-  "clVexX3m1",
-  "clWaterLocked",
-  "clWitchHeart",
-  "clSnowbattle",
-  "clDrawTheHill",
-  "clDragonVsBricks",
-  "clDeathRun3d",
-  "clCirclo",
-  "clProtektor",
-  "clBasketbrosIo",
-  "clStickmanGolf",
-  "clAdventureDrivers",
-  "clHits",
-  "clYokai",
-  "clLegacy",
-  "clQt",
-  "clMcm",
   "clUnderwheels",
-  "clRigbmx2",
-  "clGroongroon",
-  "clSpongebobLandho",
-  "clSpongebobSizzle",
-  "clSpongebobStacker",
-  "clSpongebobTasty",
-  "clSpongebobThekahrahtaysquid",
-  "clSpongebobWeresquirrel",
-  "clKrabbykatch",
-  "clJumpjousts",
-  "clJumpjousts2",
-  "clCatgunner",
-  "clChiipuz",
-  "clAkage",
-  "clRedux",
-  "clRufflePlayer",
-  "clMXOffRoadMountainBike",
-  "clFortzoneBattleRoyale",
-  "clBrawlGuysIo",
-  "clFlappyBirdMultiplayer",
-  "clTimeShooter",
-  "clTimeShooter2",
-  "clCrazyChicken3D",
-  "clCrazyKitty3D",
-  "clABaF",
-  "clUnityWebGLPlayerRERUN",
-  "clIdleDice",
-  "clShipoV101",
-  "clRainbowObbyV03x",
-  "clSandboxelsExperimentWithPixels",
-  "clDreadheadParkour",
-  "clSANDTRIS",
-  "clJellyMario",
-  "clSandspiel",
-  "clUnityWebPlayerRoulette",
-  "clUnityWebGLPlayerSortTheCourt",
-  "clUnityWebGLPlayerSpiderDoll",
-  "clDONTYOULECTUREMEWITHYOURTHIRTYDOLLARWEBSITE",
-  "clDadish2Poki",
-  "clDadish3",
-  "clGoogleFeudUnblockedClassRoom6x",
-  "clIdleMiningEmpireUnblockedClassRoom6x",
-  "clS8202L8202O8202WNbspNbspR8202O8202A8202D8202S",
-  "clStickmanBoost",
-  "clGodSFlesh",
-  "clNijika39SAhoge",
-  "clBitGunIo",
-  "clBoomSlingersReboom",
-  "clCgFc24",
-  "clCountMastersStickmanGames",
-  "clDalgonaCandyHoneycombCookie",
-  "clJellyRestaurant",
-  "clLayersRoll",
-  "clLazyJumper",
-  "clManRunner2048",
-  "clPotteryMaster",
-  "clShovel3d",
-  "clTrafficRider",
-  "clBankRobbery3",
-  "clJavascriptPS1",
-  "clHammer2",
-  "clBowmasters",
-  "clColorWaterSort3d",
-  "clHideNSeek",
-  "clBottleJump3d",
-  "clColorMatch",
-  "clCannonBalls3d",
-  "clChessClassic",
-  "clFlappyDunk",
-  "clCarromClash",
-  "clFruitNinja",
-  "clHalfLife",
-  "clCirclo02",
-  "clBuildAQueen",
-  "cl3dBowling",
-  "clSushiRoll",
-  "clMazeSpeedrun",
-  "clKitchenBazar",
-  "clPokeyBall",
-  "clSlimeIo",
-  "clOmNomRun",
-  "clTiletopia",
-  "clCitySmash",
-  "clWhitty",
-  "clBside",
-  "clNeo",
-  "clSarventes",
-  "clBaseballBros",
-  "clFootballBros",
-  "clSky",
-  "clHypnoV2",
-  "clSonicExe4",
-  "clImposterV4Copy",
-  "clSundayHd",
-  "clCarolV2",
-  "clDaveAndBambiV3",
-  "clWednesdayInfedility",
-  "clRevMixed",
-  "clGetYoked",
-  "clAlternated",
-  "clFleetway",
-  "clDSides",
-  "clImposterBside",
-  "clSundayRookie",
-  "clMatchTriple3d",
-  "clStickWarLegacy",
-  "clRewritev22",
-  "clZardy",
-  "clHungryLamu",
-  "clShucksV2",
-  "clViceCity",
-  "clCuphead",
-  "clPeak",
-  "clLobotomyCorporation",
-  "clStardewValley",
-  "clUndertale",
   "clunfairmario",
   "clunfairmarioworkquestionmark",
   "clunfairundyne",
   "clunicyclehero",
   "clunitresdreams",
+  "clUnityWebGLPlayerRERUN",
+  "clUnityWebGLPlayerSortTheCourt",
+  "clUnityWebGLPlayerSpiderDoll",
+  "clUnityWebPlayerRoulette",
   "cluno",
   "clunownking",
   "cluntime",
   "cluntitledgoosegame",
+  "cluntitledgoosegameweb",
   "clupgradecomplete",
   "clupgradecomplete2",
   "clupslash",
@@ -3110,6 +3159,7 @@ let files = [
   "clvanguard",
   "clvaportrails",
   "clvex",
+  "clVex1",
   "clvex2",
   "clvex3",
   "clvex3xmas",
@@ -3119,9 +3169,12 @@ let files = [
   "clvex7",
   "clvex8",
   "clvexchallenges",
+  "clVexHyperDash",
   "clvexx3m",
+  "clVexX3m1",
   "clvexx3m2",
   "clvibribbon",
+  "clViceCity",
   "clvillager",
   "clvincentmansionofthedead",
   "clvisitor",
@@ -3146,6 +3199,7 @@ let files = [
   "clwariowareinc",
   "clwariowaretouched",
   "clwartheknight",
+  "clWaterLocked",
   "clwatermelonpixel",
   "clwaterpoolio",
   "clwaterworks",
@@ -3157,6 +3211,7 @@ let files = [
   "clwebecomewhatwebehold",
   "clwebfishing",
   "clwebmine",
+  "clWednesdayInfedility",
   "clweltling",
   "clwermhole",
   "clwhackamole",
@@ -3173,6 +3228,7 @@ let files = [
   "clwheely6",
   "clwheely7",
   "clwheely8",
+  "clWhitty",
   "clwilywars",
   "clwindowsdoors",
   "clwinterfalling",
@@ -3180,6 +3236,7 @@ let files = [
   "clwipeout2097",
   "clwipeout2097alt",
   "clwitchcrafttd",
+  "clWitchHeart",
   "clwolfchild",
   "clwolfenstein",
   "clwolfenstein3d",
@@ -3188,6 +3245,7 @@ let files = [
   "clwoodworm",
   "clWordGuesserGame",
   "clwordle",
+  "clWordSearch",
   "clworldcup98",
   "clworldshardestgame",
   "clworldshardestgame2",
@@ -3209,11 +3267,13 @@ let files = [
   "clyarsrevenge",
   "clyellow",
   "clyohohoio",
+  "clYokai",
   "clYoshisStrangeQuest",
   "clyouarelucky",
   "clyourturntodie",
   "clyouvs100skibidi",
   "clyumenikki",
+  "clZardy",
   "clzdoom",
   "clzelda2thelegendoflink",
   "clZeldaIndigoch2",
@@ -3240,56 +3300,6 @@ let files = [
   "skypack",
   "supremeduelistfix",
   "thiefpuzzle",
-  "clCloverPit",
-  "clConnectFour",
-  "clReversi",
-  "clBattleship",
-  "clMancala",
-  "clBackgammon",
-  "clDominoes",
-  "clDotsAndBoxes",
-  "clHex",
-  "clNim",
-  "clLudo",
-  "clSnakesAndLadders",
-  "clSokoban",
-  "clLightsOut",
-  "cl15Puzzle",
-  "clTowerOfHanoi",
-  "clNonogram",
-  "clKakuro",
-  "clPipeMania",
-  "clFloodIt",
-  "clMahjongSolitaire",
-  "clJigsaw",
-  "clCryptogram",
-  "clBoggle",
-  "clWordSearch",
-  "clSpellingBee",
-  "clTypingTest",
-  "clMastermind",
-  "clHearts",
-  "clSpades",
-  "clTexasHoldem",
-  "clCribbage",
-  "clHigherOrLower",
-  "clBingo",
-  "clSlotMachine",
-  "clTron",
-  "clLunarLander",
-  "clQix",
-  "clAirHockey",
-  "clDarts",
-  "clMiniGolf",
-  "clRockPaperScissors",
-  "clReactionTime",
-  "clSolaraOS",
-  "clPetRockSimulator",
-  "clEdgeSurf2",
-  "clCivilization1",
-  "clChessStockfish",
-  "clBlockBreaker",
-
 ];
 function generateAllSections() {
   try {
@@ -3334,8 +3344,194 @@ function generateAllSections() {
     "Z",
   ];
 
-const MAINTENANCE_GAMES = new Set(["cl3dpinballspacecadet","cl500calibercontractz","cladventurecapitalist","clangrybirds2","clantarttycoon","claviamasters","claviamastersbuggy","clbabysniperinvietnam","clbadparenting","clbaldi-3","clbaldisfunnewschoolultimate","clbeachboxingsim","clbearsus","clbendrowned","clbergentruck201x","clBFDIBranches","clbitburner","clblackjackhhhh","clblockcraftshooter","clblockydemolitionderby","clblood","clbouncybasketball","clbrawlsimulator3d","clbreadskate","clcarrampvspolicechase","clcarstuntsdriving","clcheeserolling","clclassof09","clcommandandconquer","clcookieclickercool","clcookieclickermodmenu","clcyberbungracing","clDashmetry","cldecision3","cldemolitionderbycrashracing","cldiredecks","cldodecadragons","cldontyoulecturemehtml","cldoom2dDOS","cldoom2dos","clducklifebattle","clducklingsio","cldukenukem2","cldukenukem3d","cldungeonraid","cldungeonsanddegenerategamblerdebug","cldungeonsanddegenerategamblers","cleagleride","cleggycar","clelasticface","clemujs","clescaperoad3","clfancypantsadventure3","clfearassessment","clfivenightsatepsteins","clfnaw","clfnfdocumictxtv3","clfnfrewrite","clfnfstarlightmayhem","clfreegemas","clfuschiax","clgachaverse","clGeometryDashWave","clgetyoked","clglfighters","clgoingballs","clgolforbit","clgorillatag","clgranny2","clgrowdenio","clhacx","clheretic","clhero3flyingrobot","clhooked","clhyppersandbox","clice age baby","cljetskiracing","cljustaplatformerE2","clkanyezone","clkilltheiceagebabyadventure","clkimjonguntilepuzzle","clkirbysoftandwet","clkourio","cllaststand","cllegionbreaker","cllittlerunmo","cllonewolf","clmakesureitsclosed","clmariominusrabbids","clmightyknight2","clminesweeperplus","clminhero","clminimart","clmotox3mwinter","clmyteardrop","clnimrods","clnullkevin","clNutsandBoltsScrewingPuzzle","clonebitadventure","clpetworld","clpint","clPokémon Emerald Rush Edition (20)","clprestigetree","clprismarine","clprocessortycoon","clpumpkinrun","clquake","clquake3","clracingarena","clraldiscrackhouse","clredvsblue2","clredvsbluewar","clretrobowl","clrisehigher","clroadofthedead","clrocketgoalio","clruffle","clsaulgoodmanrun","clschoolboyrunaway","clsd-thewar","clshiftatmidnight","clsideeffects","clsilk","clslopeplus","clsnipershot","clsniperv2","clspacewarsbattleground","clspiralroll","clstationsaturn","clsteepdescent","clstickmanclash","clstickmerge","clstickminairship","clstickminfleecomplex","clstrikerdummies","clsuperchibiknight","clsuperhot","clsuperliquidsoccer","clsuperonionboy2","clsupitdept","clSupremeDuelist2019","cltagcm","cltaisei","clthedude","cltheyarecoming","cltimewarriors","cltopspeedracing3d","cltrace","cltreeshateyou","cltungtungtungsahurobby","clultima","clundertalelb","clundertaler","cluntime","cluntitledgoosegame","clUvuvwevwevweOnyetenvewveUgwemubwemOssas","clvex3","clvincentmansionofthedead","clvortex","clwaterpoolio","clwheeliebike","clyouvs100skibidi","clzdoom","clzombopaclypse2","supremeduelistfix"]);
+ const MAINTENANCE_GAMES = new Set(["cl3dpinballspacecadet","cl500calibercontractz","cladventurecapitalist","clangrybirds2","clantarttycoon","claviamasters","claviamastersbuggy","clbabysniperinvietnam","clbadparenting","clbaldi-3","clbaldisfunnewschoolultimate","clbeachboxingsim","clbearsus","clbendrowned","clbergentruck201x","clBFDIBranches","clbitburner","clblackjackhhhh","clblockcraftshooter","clblockydemolitionderby","clblood","clbouncybasketball","clbrawlsimulator3d","clbreadskate","clcarrampvspolicechase","clcarstuntsdriving","clcheeserolling","clclassof09","clcommandandconquer","clcookieclickercool","clcookieclickermodmenu","clcyberbungracing","clDashmetry","cldecision3","cldemolitionderbycrashracing","cldiredecks","cldodecadragons","cldontyoulecturemehtml","cldoom2dDOS","cldoom2dos","clducklifebattle","clducklingsio","cldukenukem2","cldukenukem3d","cldungeonraid","cldungeonsanddegenerategamblerdebug","cldungeonsanddegenerategamblers","cleagleride","cleggycar","clelasticface","clemujs","clescaperoad3","clfancypantsadventure3","clfearassessment","clfivenightsatepsteins","clfnaw","clfnfdocumictxtv3","clfnfrewrite","clfnfstarlightmayhem","clfreegemas","clfuschiax","clgachaverse","clGeometryDashWave","clgetyoked","clglfighters","clgoingballs","clgolforbit","clgorillatag","clgranny2","clgrowdenio","clhacx","clheretic","clhero3flyingrobot","clhooked","clhyppersandbox","clice age baby","cljetskiracing","cljustaplatformerE2","clkanyezone","clkilltheiceagebabyadventure","clkimjonguntilepuzzle","clkirbysoftandwet","clkourio","cllaststand","cllegionbreaker","cllittlerunmo","cllonewolf","clmakesureitsclosed","clmariominusrabbids","clmightyknight2","clminesweeperplus","clminhero","clminimart","clmotox3mwinter","clmyteardrop","clnimrods","clnullkevin","clNutsandBoltsScrewingPuzzle","clonebitadventure","clpetworld","clpint","clPokémon Emerald Rush Edition (20)","clprestigetree","clprismarine","clprocessortycoon","clpumpkinrun","clquake","clquake3","clracingarena","clraldiscrackhouse","clredvsblue2","clredvsbluewar","clretrobowl","clrisehigher","clroadofthedead","clrocketgoalio","clruffle","clsaulgoodmanrun","clschoolboyrunaway","clsd-thewar","clshiftatmidnight","clsideeffects","clsilk","clslopeplus","clsnipershot","clsniperv2","clspacewarsbattleground","clspiralroll","clstationsaturn","clsteepdescent","clstickmanclash","clstickmerge","clstickminairship","clstickminfleecomplex","clstrikerdummies","clsuperchibiknight","clsuperhot","clsuperliquidsoccer","clsuperonionboy2","clsupitdept","clSupremeDuelist2019","cltagcm","cltaisei","clthedude","cltheyarecoming","cltimewarriors","cltopspeedracing3d","cltrace","cltreeshateyou","cltungtungtungsahurobby","clultima","clundertalelb","clundertaler","cluntime","cluntitledgoosegame","clUvuvwevwevweOnyetenvewveUgwemubwemOssas","clvex3","clvincentmansionofthedead","clvortex","clwaterpoolio","clwheeliebike","clyouvs100skibidi","clzdoom","clzombopaclypse2","supremeduelistfix"]);
 
+/* ============================================================
+   PLAY GATE - full-screen popup before a game loads.
+   terms are fetched from the github repo (terms.txt), with a
+   built-in fallback if the fetch fails. audio stays muted
+   while the gate is up, and the game only loads after you
+   tick the box and press START.
+   ============================================================ */
+var __UG_TERMS_FALLBACK = [
+  "===============================",
+  " UGS - TERMS & CONDITIONS",
+  "===============================",
+  "",
+  "TERMS & CONDITIONS",
+  "- this site is for entertainment only. use it responsibly.",
+  "- if you snitch this site to a teacher, you agree to pay a penalty fee of $500. no warnings, no refunds.",
+  "- what happens in the hub stays in the hub.",
+  "",
+  "PRIVACY POLICY",
+  "- the site code is private. you may not copy, reuse or republish it without permission.",
+  "- want the code? ask through the contact page and we will give it to you.",
+  "- we do not collect or share any personal data.",
+  "",
+  "CREDITS",
+  "- hub, launcher, games list and patches (cc) powerenkyle2 2026. all rights reserved."
+].join("\n");
+var __ugTermsCache = null;
+function __ugFetchTerms(cb) {
+  if (__ugTermsCache !== null) { cb(__ugTermsCache); return; }
+  var t = Date.now();
+  var termsSources = [
+    "terms.txt?t=" + t,
+    "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/terms.txt?t=" + t
+  ];
+  (function tryTerms(i) {
+    if (i >= termsSources.length) { __ugTermsCache = __UG_TERMS_FALLBACK; cb(__ugTermsCache); return; }
+    var abort = new AbortController();
+    var timer = setTimeout(function () { abort.abort(); }, 8000);
+    fetch(termsSources[i], { signal: abort.signal })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (txt) {
+        clearTimeout(timer);
+        __ugTermsCache = txt && txt.trim() ? txt : __UG_TERMS_FALLBACK;
+        cb(__ugTermsCache);
+      })
+      .catch(function () { clearTimeout(timer); tryTerms(i + 1); });
+  })(0);
+}
+
+/* mute-audio script: everything stays silent while the gate covers the screen */
+var __ugMuteState = { on: false, obs: null, muted: [] };
+function __ugMuteEl(el) {
+  if (el.__ugWasMuted === undefined) { el.__ugWasMuted = el.muted; }
+  el.muted = true;
+  if (__ugMuteState.muted.indexOf(el) === -1) { __ugMuteState.muted.push(el); }
+}
+function __ugMuteStart() {
+  if (__ugMuteState.on) { return; }
+  __ugMuteState.on = true;
+  __ugMuteState.muted = [];
+  var all = document.querySelectorAll("audio, video");
+  for (var i = 0; i < all.length; i++) { __ugMuteEl(all[i]); }
+  if (window.MutationObserver) {
+    __ugMuteState.obs = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (!n || n.nodeType !== 1) { return; }
+          if (n.tagName === "AUDIO" || n.tagName === "VIDEO") { __ugMuteEl(n); }
+          else if (n.querySelectorAll) {
+            var inner = n.querySelectorAll("audio, video");
+            for (var j = 0; j < inner.length; j++) { __ugMuteEl(inner[j]); }
+          }
+        });
+      });
+    });
+    __ugMuteState.obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+}
+function __ugMuteEnd() {
+  if (!__ugMuteState.on) { return; }
+  __ugMuteState.on = false;
+  if (__ugMuteState.obs) { __ugMuteState.obs.disconnect(); __ugMuteState.obs = null; }
+  __ugMuteState.muted.forEach(function (el) {
+    try { el.muted = !!el.__ugWasMuted; delete el.__ugWasMuted; } catch (e) {}
+  });
+  __ugMuteState.muted = [];
+}
+
+function __ugShowPlayGate(fileName, gameBtn) {
+  var name = (fileName || "the game").replace(/\s*\(maintenance\)\s*$/i, "");
+  var style = document.getElementById("ug-play-gate-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "ug-play-gate-style";
+    style.textContent = [
+      "#ug-play-gate{position:fixed;inset:0;width:100vw;height:100vh;background:#06070c;z-index:2147483646;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Roboto,Arial,sans-serif;}",
+      "#ug-play-gate *{box-sizing:border-box;}",
+      ".ugp-card{width:min(760px,100%);height:min(88vh,760px);display:flex;flex-direction:column;background:#10131c;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px 26px 16px;box-shadow:0 0 42px rgba(79,172,254,.16),0 0 90px rgba(164,107,255,.10);color:#e8eaed;position:relative;overflow:hidden;}",
+      ".ugp-card::before{content:'';position:absolute;inset:-2px;border-radius:18px;padding:2px;background:linear-gradient(120deg,#ff5f6d,#ffc371,#f7ff47,#47f0a3,#4facfe,#a46bff,#ff5f6d);background-size:300% 300%;animation:ugp-flow 6s linear infinite;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}",
+      "@keyframes ugp-flow{to{background-position:300% 0;}}",
+      ".ugp-title{font-size:25px;font-weight:800;text-align:center;background:linear-gradient(90deg,#ff5f6d,#ffc371,#f7ff47,#47f0a3,#4facfe,#a46bff,#ff5f6d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ugp-flow 6s linear infinite;}",
+      ".ugp-sub{margin-top:6px;font-size:13px;color:#9aa3b2;text-align:center;}",
+      ".ugp-terms{flex:1;margin-top:16px;overflow:auto;background:#0b0d12;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;white-space:pre-wrap;font:500 13px/1.75 'Segoe UI',Roboto,sans-serif;color:#c7ccd8;text-align:left;}",
+      ".ugp-terms::-webkit-scrollbar{width:8px;}.ugp-terms::-webkit-scrollbar-thumb{background:#232838;border-radius:4px;}",
+      ".ugp-check{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:13px;color:#c7ccd8;cursor:pointer;user-select:none;}",
+      ".ugp-check input{width:17px;height:17px;accent-color:#4facfe;cursor:pointer;}",
+      ".ugp-row{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap;}",
+      ".ugp-start{min-width:210px;padding:11px 30px;border:none;border-radius:10px;font:700 14px 'Segoe UI',Roboto,sans-serif;letter-spacing:2px;cursor:not-allowed;background:#1c2230;color:#5b6472;transition:all .2s ease;}",
+      ".ugp-start.ready{cursor:pointer;background:linear-gradient(90deg,#ff5f6d,#ffc371,#f7ff47,#47f0a3,#4facfe,#a46bff);background-size:300% 100%;color:#0b0d12;box-shadow:0 0 22px rgba(79,172,254,.45),0 0 44px rgba(164,107,255,.25);animation:ugp-flow 3s linear infinite;}",
+      ".ugp-back{background:none;border:none;color:rgba(232,234,237,.45);font:500 13px 'Segoe UI',Roboto,sans-serif;cursor:pointer;text-decoration:underline;}",
+      ".ugp-back:hover{color:rgba(232,234,237,.85);}",
+      ".ugp-cc{margin-top:12px;text-align:center;font-size:11px;color:#6b7280;letter-spacing:1px;}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(style);
+  }
+  var gate = document.createElement("div");
+  gate.id = "ug-play-gate";
+  gate.innerHTML = [
+    '<div class="ugp-card">',
+    '  <div class="ugp-title">before you play</div>',
+    '  <div class="ugp-sub">read this, tick the box, then you can start</div>',
+    '  <pre class="ugp-terms">loading terms...</pre>',
+    '  <label class="ugp-check"><input type="checkbox"><span>I have read and agree to the Terms &amp; Conditions and Privacy Policy</span></label>',
+    '  <div class="ugp-row"><button class="ugp-start" disabled>START</button><button class="ugp-back">back to the hub</button></div>',
+    '  <div class="ugp-cc"><svg class="cc-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width:1.15em;height:1.15em;vertical-align:-0.2em;margin-right:.35em;display:inline-block" aria-label="cc" role="img"><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="7"/><path d="M44 40a11 11 0 1 0 0 20" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/><path d="M70 40a11 11 0 1 0 0 20" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg>powerenkyle2 2026 &middot; all rights reserved</div>',
+    '</div>'
+  ].join("\n");
+  document.documentElement.appendChild(gate);
+  __ugMuteStart();
+  var titleEl = gate.querySelector(".ugp-title");
+  if (titleEl && name) { titleEl.textContent = "before you play: " + name; }
+  var pre = gate.querySelector(".ugp-terms");
+  __ugFetchTerms(function (txt) { if (pre && pre.isConnected) { pre.textContent = txt; } });
+  var startB = gate.querySelector(".ugp-start");
+  var cb = gate.querySelector(".ugp-check input");
+  function close() {
+    if (!gate.isConnected) { return; }
+    __ugMuteEnd();
+    gate.remove();
+  }
+  cb.addEventListener("change", function () {
+    if (cb.checked) { startB.classList.add("ready"); startB.disabled = false; }
+    else { startB.classList.remove("ready"); startB.disabled = true; }
+  });
+  startB.addEventListener("click", function () {
+    if (startB.disabled) { return; }
+    close();
+    window.__ugPlayOK = true;
+    gameBtn.click();
+  });
+  gate.querySelector(".ugp-back").addEventListener("click", close);
+  function onKey(ev) {
+    if (ev.key === "Escape" && document.getElementById("ug-play-gate")) {
+      ev.stopPropagation();
+      close();
+      document.removeEventListener("keydown", onKey, true);
+    }
+  }
+  document.addEventListener("keydown", onKey, true);
+}
+
+
+
+/* ---- tab disguise (sls / google classroom) ---- */
+const DISGUISE_ICONS = {
+  classroom: "https://ssl.gstatic.com/classroom/favicon.png",
+  sls: "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/sls-favicon.png"
+};
+function getDisguiseIcon() {
+  var d = "classroom";
+  try { d = localStorage.getItem("ug_disguise") || "classroom"; } catch (e) {}
+  return DISGUISE_ICONS[d] || DISGUISE_ICONS.classroom;
+}
+// strips any existing icon/title from a game's HTML, then adds ours
+function applyDisguise(html) {
+  html = html.replace(/<link\b[^>]*rel\s*=\s*["'][^"']*icon[^"']*["'][^>]*>/gi, "");
+  html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "");
+  var tag = '<title>Home</title><link rel="icon" href="' + getDisguiseIcon() + '">';
+  // keep the title "Home" even if the game script changes it later
+  var guard = '<script>(function(){var t="Home";function f(){if(document.title!==t)document.title=t;}f();try{new MutationObserver(f).observe(document.querySelector("title")||document.documentElement,{subtree:true,childList:true,characterData:true});}catch(e){}setInterval(f,1000);})();<\/script>';
+  if (/<head\b[^>]*>/i.test(html)) {
+    return html.replace(/<head\b[^>]*>/i, function (h) { return h + tag + guard; });
+  } else if (/<html\b[^>]*>/i.test(html)) {
+    return html.replace(/<html\b[^>]*>/i, function (h) { return h + "<head>" + tag + guard + "</head>"; });
+  }
+  return html.replace(/^(\s*<!doctype[^>]*>\s*)?/i, function (d) { return d + "<head>" + tag + guard + "</head>"; });
+}
 
   const filesByChar = {};
   allChars.forEach((char) => {
@@ -3378,55 +3574,114 @@ const lower = file.toLowerCase();
         const btn = document.createElement("input");
         btn.type = "button";
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
+        if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue" || file === "cldokidokialifewithyou" || file === "cldokidokiddlchtshitpost") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
-  function normalizeFileName(name) {
-    if (name.includes(".") && name.lastIndexOf(".") > 0) return name;
-    return name + ".html";
-  }
+          /* play gate: agree once per launch before the game loads */
+          if (!window.__ugPlayOK) { __ugShowPlayGate(file, btn); return; }
+          window.__ugPlayOK = false;
+          function normalizeFileName(name) {
+            if (/\.html?$/i.test(name)) return name;
+            return name + ".html";
+          }
 
-  const normalized = normalizeFileName(file);
-  const encoded = encodeURIComponent(normalized);
+          const normalized = normalizeFileName(file);
+          const encoded = encodeURIComponent(normalized);
+          const cacheBust = Date.now();
 
-  const SHELL_PINS = {
-    "cldokidokiliteratureclub.html": "996c741aaccbc60ca680eb016fe28765c269208e",
-    "cldeltarune.html": "086d181f85b0b52497752568f4eb63b456863300",
-  };
-  const _pin = SHELL_PINS[normalized];
-  const sources = [
-    ...(_pin ? [`https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@${_pin}/UGS-Files/${encoded}`] : []),
-    `UGS-Files/${encoded}?t=${Date.now()}`,
-    `https://cdn.statically.io/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${Date.now()}`,
-    `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${Date.now()}`,
-  ];
+          // Try our own copy first (works when self-hosted, or once the
+          // GitHub account is publicly visible again), then fall back to
+          // live mirrors so games always load.
+          // Newest copy first: the local path is tried last, because a host
+          // that keeps its own UGS-Files folder can pin an old shell forever.
+          const sources = [
+            `https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@54c50612762098c4dd1d0a24bfc3967a969624f8/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://cdn.jsdelivr.net/gh/lipama/ugs-singlefile/UGS-Files/${encoded}?t=${cacheBust}`,
+          ];
 
-  const launchGame = (text) => {
-      const paint = (html) => {
-        html = injectBoot(html, normalized);
-        document.open();
-        document.write(html);
-        document.close();
-      };
-      // Repoint the shell's pinned asset host at whichever mirror answers on
-      // this network before anything loads from it.
-      const ready = window.__ugsMirror ? window.__ugsMirror(text).catch(() => text) : Promise.resolve(text);
-      ready.then(paint);
-  };
+          // Open during the click event. Opening after fetch resolves is blocked
+          // by most browsers because the user gesture has already ended.
+          const newWin = window.open("about:blank", "_blank");
+          if (!newWin) {
+            alert("Allow pop-ups for this page to open games.");
+            return;
+          }
+          // while the game window is open, the hub's keybinds are locked
+          window.__ugKeysLocked = true;
+          const keyLockTimer = setInterval(function () {
+            if (newWin.closed) { window.__ugKeysLocked = false; clearInterval(keyLockTimer); }
+          }, 400);
+          newWin.document.write('<title>Home</title><link rel="icon" href="' + getDisguiseIcon() + '"><style>body{margin:0;padding:40px;font-family:sans-serif;color:#c7ccd8;background:#0b0d12}#ugwm{position:fixed;bottom:10px;right:14px;color:rgba(255,255,255,.35);font:600 12px sans-serif;letter-spacing:1px;pointer-events:none}</style><p>Loading ' + normalized.replace(/[&<>"\']/g, "") + '...</p><div id="ugwm"><svg class="cc-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width:1.15em;height:1.15em;vertical-align:-0.2em;margin-right:.35em;display:inline-block" aria-label="cc" role="img"><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="7"/><path d="M44 40a11 11 0 1 0 0 20" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/><path d="M70 40a11 11 0 1 0 0 20" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg>powerenkyle2 2026</div>');
+          newWin.document.close();
 
-  (function trySource(i) {
-    if (i >= sources.length) {
-      document.open();
-      document.write("<p>Couldn't load this game from any source. Check your connection and try again.</p>");
-      document.close();
-      return;
-    }
-    const fetchAbort = new AbortController();
-    const fetchTimer = setTimeout(() => fetchAbort.abort(), 8000);
-    fetch(sources[i], { signal: fetchAbort.signal })
-      .then((response) => { if (!response.ok) throw new Error("HTTP " + response.status); return response.text(); })
-      .then((text) => { clearTimeout(fetchTimer); launchGame(text); })
-      .catch(() => { clearTimeout(fetchTimer); trySource(i + 1); });
-  })(0);
-};
+          function trySource(i) {
+            if (i >= sources.length) {
+              let saved = null;
+              try { saved = JSON.parse(localStorage.getItem("ugs:game:" + normalized) || "null"); } catch (e) {}
+              /* Only trust a cached shell that is recent and free of the
+                 retired githack host, otherwise the browser keeps replaying
+                 a dead build when the network blocks every source. */
+              if (saved && saved.t) {
+                var tooOld = !saved.at || (Date.now() - saved.at > 6 * 3600e3);
+                if (tooOld || /githack/i.test(saved.t)) { saved = null; }
+              }
+              if (saved && saved.t) {
+                if (saved.t.indexOf("SKIP_DBS") !== -1) {
+                  saved.t = saved.t.replace(/<script\b[^>]*>[\s\S]*?SKIP_DBS[\s\S]*?<\/script>/gi, "");
+                }
+                newWin.document.open();
+                newWin.document.write(saved.t);
+                newWin.document.close();
+                return;
+              }
+              newWin.document.open();
+              newWin.document.write("<p>Couldn't load this game from any source. Check your connection and try again.</p>");
+              newWin.document.close();
+              return;
+            }
+            const fetchAbort = new AbortController();
+            const fetchTimer = setTimeout(() => fetchAbort.abort(), 8000);
+            fetch(sources[i], { signal: fetchAbort.signal, cache: "no-store" })
+              .then((response) => {
+                if (!response.ok) throw new Error(response.status);
+                return response.text();
+              })
+              .then((text) => {
+                // document.write on about:blank otherwise resolves relative game
+                // assets against the launcher, not the fetched game's folder.
+                const gameUrl = new URL(sources[i], document.baseURI);
+                const baseHref = new URL(".", gameUrl).href;
+                const baseTag = '<base href="' + baseHref.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
+                if (!/<base\b/i.test(text)) {
+                  if (/<head\b[^>]*>/i.test(text)) {
+                    text = text.replace(/<head\b[^>]*>/i, (head) => head + baseTag);
+                  } else if (/<html\b[^>]*>/i.test(text)) {
+                    text = text.replace(/<html\b[^>]*>/i, (html) => html + "<head>" + baseTag + "</head>");
+                  } else {
+                    text = text.replace(/^(\s*<!doctype[^>]*>\s*)?/i, (doctype) => doctype + "<head>" + baseTag + "</head>");
+                  }
+                }
+                const paint = (html) => {
+                  html = injectBoot(html, normalized);
+                  html = applyDisguise(html);
+                  newWin.document.open();
+                  newWin.document.write(html);
+                  newWin.document.close();
+                  try {
+                    localStorage.setItem("ugs:game:" + normalized, JSON.stringify({ u: sources[i], t: html, at: Date.now() }));
+                  } catch (e) {}
+                  clearTimeout(fetchTimer);
+                };
+                // Repoint the shell's pinned asset host at whichever mirror
+                // answers on this network before anything loads from it.
+                const ready = window.__ugsMirror ? window.__ugsMirror(text).catch(() => text) : Promise.resolve(text);
+                ready.then(paint);
+              })
+              .catch(() => { clearTimeout(fetchTimer); trySource(i + 1); });
+          }
+          trySource(0);
+        };
         btn.style.width = "100%";
         btn.style.height = "100%";
         buttonsContainer.appendChild(btn);
