@@ -2,7 +2,6 @@
 
 A Doki Doki Literature Club mod release, hotfix v3.
 
-- release: https://github.com/yeodaienkyle-afk/ugs-singlefile/releases/tag/alife-v4.2.0 (single zip asset)
 - official zip: https://www.mediafire.com/file/dyhhw84syuvbak7/aLifeWithYou-4.2.0-Py2-Renpy7Mod_%28Hotfix_v3%29.zip/file
 
 ## The build
