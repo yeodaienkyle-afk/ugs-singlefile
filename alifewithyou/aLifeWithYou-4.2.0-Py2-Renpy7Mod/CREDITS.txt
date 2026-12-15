@@ -1,0 +1,66 @@
+--CREDITS FOR ADDITIONAL ASSETS--
+
+## Programing Features 
+
+# Autofocus
+  -Pseurae#6758 - https://github.com/Pseurae
+  -Elckarow#8399 - https://github.com/Elckarow
+  -Q™#9999 for the drop shadow effect
+
+# Mood Posing Tool
+  -Chronos - Got pissed off at posing enough to start development on the system.
+  -Yagamirai - Really good artist wot made a bunch of art for this.
+  -Terra - Helped with a lot of the coding stuff when it was over Chronos' head.
+  -DiabloGraves - Helped with testing and input.
+
+# Better EMR Phone
+  -elckarow
+
+# Rain Effect (unused in current version)
+  -OkieDoki#4511
+
+# MPT Natural Blinking Extension
+  -wilinisian
+
+## Sprites
+
+# Monika Summer Dress
+  -u/gurogirl
+# Monika Resolution Doki
+  -@Lecraftx9
+# Casual Sayori Alt
+  -@Lecraftx9
+# Casual Sayori #2
+  -@Lecraft9x
+# Sayori Summer Uniform (Blazerless)
+  -Lecraft and LRKade
+# Yuri Fancy Casual
+  -Storm Blaze and Headlocker
+# Natsuki Pink Hoodie
+  -Lecraft and dokidokidaes
+
+## BACKGROUNDS
+
+  -Minchi Rie (https://min-chi.material.jp/)
+  -Kimagure After
+  -Noraneko Games
+  -Nuxill#7870
+  -Pandita Studio
+  -Uncle Mugen
+  -Alex
+  -kjkjmulo
+  -DDMC Committee
+  -Joe130
+
+## MUSIC
+
+  -Amacha Games
+  -Monika Before Story OST
+  -IKJLeio
+  -tacochan1267
+
+## AMBIENCE
+
+  -arcadeambiencewalkaround.wav by morgantj -- https://freesound.org/s/58321/ -- License: Attribution 4.0
+  -freesound.org
+  
