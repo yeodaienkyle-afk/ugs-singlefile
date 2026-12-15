@@ -2331,6 +2331,7 @@ let files = [
   "clragdollarchers",
   "clragdolldrop",
   "clragdollhit",
+  "clragdollhithacked",
   "clragdollrunners",
   "clragdollsoccer",
   "clragollhit",
@@ -3574,6 +3575,7 @@ const lower = file.toLowerCase();
         const btn = document.createElement("input");
         btn.type = "button";
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
+        if (file === "clragdollhithacked") btn.value = "clragdollhit (hacked)";
         if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue" || file === "cldokidokialifewithyou" || file === "cldokidokiddlchtshitpost") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
           /* play gate: agree once per launch before the game loads */
