@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>diag2</title></head><body>
+<div id="log" style="white-space:pre-wrap;font:12px monospace"></div>
+<script>
+var L=document.getElementById("log");
+function log(m){ L.textContent += m+"\n"; }
+var v=document.createElement("video");
+log("canPlay mp4/avc1: "+v.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+log("canPlay mp4: "+v.canPlayType('video/mp4'));
+log("canPlay webm/vp8: "+v.canPlayType('video/webm; codecs="vp8"'));
+log("canPlay webm/vp9: "+v.canPlayType('video/webm; codecs="vp9"'));
+log("UA: "+navigator.userAgent);
+function t(url,tag){
+  var e=document.createElement("video"); e.muted=true; e.playsInline=true; e.preload="metadata";
+  ["loadedmetadata","error","canplay"].forEach(function(ev){ e.addEventListener(ev,function(){ log(tag+" "+ev+" err="+(e.error?e.error.code+" "+e.error.message:"")); }); });
+  e.src=url; document.body.appendChild(e);
+}
+t("https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4","MDNmp4");
+t("https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm","MDNwebm");
+t("https://drive.usercontent.google.com/download?id=1BTHmb9jUEDghMkILiHh6xv1tJ81xhFjy&export=download&confirm=t","DRIVEmp4");
+</script></body></html>
