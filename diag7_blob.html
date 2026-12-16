@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>diag7</title></head><body>
+<div id="log" style="white-space:pre-wrap;font:12px monospace"></div>
+<video id="v" controls playsinline style="width:340px;background:#000"></video>
+<script>
+var L=document.getElementById("log");
+function log(m){ L.textContent += m+"\n"; }
+var ID="1BTHmb9jUEDghMkILiHh6xv1tJ81xhFjy";
+var urls=[
+ "https://drive.usercontent.google.com/download?id="+ID+"&export=download&confirm=t",
+ "https://drive.usercontent.google.com/download?id="+ID+"&export=download"
+];
+(async function(){
+  for (var i=0;i<urls.length;i++){
+    try{
+      var t0=Date.now();
+      var r=await fetch(urls[i]);
+      log("OK "+r.status+" type="+r.headers.get("content-type")+" len="+r.headers.get("content-length")+" ms="+(Date.now()-t0));
+      var b=await r.blob();
+      log("blob bytes="+b.size);
+      var v=document.getElementById("v");
+      ["loadedmetadata","error","canplay","ended"].forEach(function(ev){ v.addEventListener(ev,function(){ log("blob "+ev+" err="+(v.error?v.error.code:"")+" dur="+(isFinite(v.duration)?v.duration.toFixed(1):"-")); }); });
+      v.src=URL.createObjectURL(b);
+      break;
+    }catch(e){ log("FAIL "+e.name+" "+e.message+" url="+urls[i].slice(0,80)); }
+  }
+})();
+</script></body></html>
