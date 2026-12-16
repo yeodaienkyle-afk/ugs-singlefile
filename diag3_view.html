@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>diag3</title></head><body>
+<div id="log" style="white-space:pre-wrap;font:12px monospace"></div>
+<video id="v" controls playsinline preload="metadata" style="width:360px;background:#000"></video>
+<script>
+var L=document.getElementById("log");
+function log(m){ L.textContent += m+"\n"; }
+var SMALL="1BTHmb9jUEDghMkILiHh6xv1tJ81xhFjy", BIG="1FM7vKhp5YtUhZdk41K8ILhOJvxVF2XGY";
+var v=document.getElementById("v");
+["loadstart","loadedmetadata","canplay","playing","error","ended","stalled"].forEach(function(ev){
+  v.addEventListener(ev,function(){ log(ev+" rs="+v.readyState+" dur="+(isFinite(v.duration)?v.duration.toFixed(1):"-")+" err="+(v.error?v.error.code:"")+" t="+v.currentTime.toFixed(1)); });
+});
+var u="https://drive.usercontent.google.com/download?id="+SMALL+"&export=view";
+log("src="+u);
+v.src=u;
+var p=v.play(); if(p&&p.catch) p.catch(function(e){ log("play rejected "+e.name); });
+</script></body></html>
