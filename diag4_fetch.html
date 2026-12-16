@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>diag4</title></head><body>
+<div id="log" style="white-space:pre-wrap;font:12px monospace"></div>
+<script>
+var L=document.getElementById("log");
+function log(m){ L.textContent += m+"\n"; }
+var SMALL="1BTHmb9jUEDghMkILiHh6xv1tJ81xhFjy";
+var u="https://drive.usercontent.google.com/download?id="+SMALL+"&export=view";
+fetch(u,{headers:{Range:"bytes=0-1023"}}).then(function(r){
+  log("fetch status="+r.status+" type="+r.headers.get("content-type")+" len="+r.headers.get("content-length")+" cr="+r.headers.get("content-range")+" disp="+r.headers.get("content-disposition"));
+  return r.arrayBuffer();
+}).then(function(b){
+  log("got bytes="+b.byteLength);
+  var head=new Uint8Array(b).slice(0,32);
+  log("magic="+Array.from(head).map(function(x){return x.toString(16).padStart(2,"0");}).join(" "));
+  // try playing that blob
+  var v=document.createElement("video"); v.controls=true; v.style.width="320px";
+  document.body.appendChild(v);
+  ["loadedmetadata","error","canplay"].forEach(function(ev){ v.addEventListener(ev,function(){ log("blob "+ev+" err="+(v.error?v.error.code:"")); }); });
+  v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));
+}).catch(function(e){ log("fetch failed: "+e.name+" "+e.message); });
+</script></body></html>
