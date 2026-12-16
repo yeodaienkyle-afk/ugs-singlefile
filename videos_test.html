@@ -482,7 +482,8 @@ compute();
 <script>
 (function(){
 "use strict";
-window.addEventListener("error",function(e){ document.title="ERR "+e.message+" L"+e.lineno; });
+function dbg(m){ try{ var d=document.getElementById("zzdbg")||document.createElement("div"); d.id="zzdbg"; d.style.cssText="position:fixed;top:0;left:0;z-index:99999;background:#ff0;color:#000;font:12px monospace;padding:4px;max-width:100vw;white-space:pre-wrap"; d.textContent=String(m); document.body.appendChild(d); }catch(e){} }
+window.addEventListener("error",function(e){ dbg("ERR "+e.message+" L"+e.lineno); });
 try{
 var API="https://superagent-49ac7abc.base44.app/functions/ugsAccount";
 var GAME="clplaylists", LS="ugs:playlists:v1", LSA="ugs:auth";
@@ -1174,8 +1175,9 @@ syncCards();
 setTimeout(syncCards,120);
 setTimeout(syncCards,600);
 if(tok()) cloudPull();
-document.title="DBG by="+Object.keys(BY).length+" cards="+($("grid")?$("grid").getElementsByClassName("card").length:-1)+" btn="+($("grid")?$("grid").getElementsByClassName("addpl").length:-1)+" k="+($("grid")&&$("grid").getElementsByClassName("card")[0]?keyForCard($("grid").getElementsByClassName("card")[0]):"none");
-}catch(err){ document.title="BOOTFAIL "+err.message; }
+var g=$("grid");
+dbg("BY="+Object.keys(BY).length+" cards="+(g?g.getElementsByClassName("card").length:-1)+" addpl="+(g?g.getElementsByClassName("addpl").length:-1)+" sel="+(g&&g.getElementsByClassName("card")[0]?keyForCard(g.getElementsByClassName("card")[0]):"nogrid")+" compute="+(typeof window.compute)+" cardHtml="+(typeof window.cardHtml));
+}catch(err){ dbg("BOOTFAIL "+err.message); }
 })();
 
 </script>
