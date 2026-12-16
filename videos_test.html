@@ -503,6 +503,28 @@ var BY={}, used={};
   if(used[k]){ var n=2; while(used[k+"-"+n]) n++; k=k+"-"+n; }
   used[k]=1; c.__k=k; BY[k]=c;
 });
+var BYTITLE={}, BYDRIVE={}, BYSF={};
+Object.keys(BY).forEach(function(k){
+  var c=BY[k];
+  if(c.t) BYTITLE[c.t]=c;
+  if(c.dl) BYDRIVE[c.dl]=c;
+  if(c.sf) BYSF[c.sf]=c;
+});
+function keyForCard(el){
+  if(!el) return "";
+  var d=el.getAttribute("data-drive");
+  if(d&&BYDRIVE[d]) return BYDRIVE[d].__k;
+  var f=el.getAttribute("data-sf");
+  if(f&&BYSF[f]) return BYSF[f].__k;
+  var t=el.getAttribute("data-title");
+  if(t&&BYTITLE[t]) return BYTITLE[t].__k;
+  var n=el.querySelector(".name");
+  if(n){
+    var txt=(n.firstChild&&n.firstChild.textContent)?n.firstChild.textContent.trim():"";
+    if(txt&&BYTITLE[txt]) return BYTITLE[txt].__k;
+  }
+  return "";
+}
 function fileId(c){
   if(!c) return "";
   if(c.dl) return c.dl;
@@ -674,7 +696,7 @@ function paintSel(){
 }
 function togglePick(card){
   var b=card.querySelector(".addpl");
-  var k=b?b.getAttribute("data-k"):"";
+  var k=b?b.getAttribute("data-k"):keyForCard(card);
   if(!k) return;
   var i=picked.indexOf(k);
   if(i>=0) picked.splice(i,1); else picked.push(k);
@@ -687,8 +709,22 @@ function syncCards(){
   state.playlists.forEach(function(p){ p.items.forEach(function(k){ inAny[k]=1; }); });
   var els=grid.getElementsByClassName("card");
   for(var i=0;i<els.length;i++){
-    var el=els[i], b=el.querySelector(".addpl");
-    if(!b) continue;
+    var el=els[i];
+    var b=el.querySelector(".addpl");
+    if(!b){
+      var kk=keyForCard(el);
+      if(!kk) continue;
+      b=document.createElement("button");
+      b.className="addpl"; b.type="button";
+      b.setAttribute("data-k",kk);
+      b.setAttribute("aria-label","add to playlist");
+      b.title="add to playlist";
+      b.textContent="+";
+      el.appendChild(b);
+    }
+    if(!el.querySelector(".selbox")){
+      var sb=document.createElement("span"); sb.className="selbox"; el.appendChild(sb);
+    }
     var k=b.getAttribute("data-k");
     if(inAny[k]) b.classList.add("in"); else b.classList.remove("in");
     if(picked.indexOf(k)>=0) el.classList.add("picked"); else el.classList.remove("picked");
@@ -915,7 +951,7 @@ if(grid){
   grid.onclick=function(e){
     var t=e.target;
     var add=t.closest?t.closest(".addpl"):null;
-    if(add){ e.preventDefault(); e.stopPropagation(); openSheet([add.getAttribute("data-k")]); return; }
+    if(add){ e.preventDefault(); e.stopPropagation(); openSheet([add.getAttribute("data-k")||keyForCard(add.closest(".card"))]); return; }
     var card=t.closest?t.closest(".card"):null;
     if(card&&selMode){ e.preventDefault(); e.stopPropagation(); togglePick(card); return; }
     if(origClick) return origClick.call(this,e);
@@ -1132,7 +1168,9 @@ paintSel();
 /* the grid was painted before this script ran, so repaint it once with the
    + buttons and pick boxes in place */
 try{ if(typeof window.compute==="function") window.compute(); }catch(e){}
-setTimeout(syncCards,60);
+syncCards();
+setTimeout(syncCards,120);
+setTimeout(syncCards,600);
 if(tok()) cloudPull();
 })();
 
