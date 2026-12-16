@@ -3182,6 +3182,7 @@
     .cpc{display:block;line-height:1;pointer-events:none;font-size:var(--pc);text-align:center}
     .cpc.pw{--pc-fill:var(--pc-w);--pc-txt:var(--pc-w-txt)}
     .cpc.pb{--pc-fill:var(--pc-b);--pc-txt:var(--pc-b-txt)}
+    .cpc-hollow,.cpc-solid{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols","DejaVu Sans","Arial Unicode MS",sans-serif;font-variant-emoji:text}
     .cpc-hollow{position:relative;isolation:isolate}
     .cpc-hollow.pw{color:var(--pc-edge)}
     .cpc-hollow.pw::before{content:attr(data-f);position:absolute;left:0;right:0;top:0;z-index:-1;color:var(--pc-fill)}
@@ -4726,7 +4727,12 @@
         const el = document.createElement("span");
         const st = cfg.pieceStyle, t = p[1];
         el.className = "cpc " + (st === "staunton" || st === "geometric" ? "cpc-svg" : "cpc-" + st) + " " + (p[0] === "w" ? "pw" : "pb");
-        if (st === "hollow") {
+        if ((st === "hollow" || st === "solid") && t === "P") {
+          // The pawn glyph (U+265F) is an emoji on many devices and draws oversized over other pieces; draw it as a vector instead.
+          el.className = "cpc cpc-svg " + (p[0] === "w" ? "pw" : "pb");
+          const shape = SVG_SETS.staunton.P;
+          el.innerHTML = '<svg viewBox="0 0 45 45" aria-hidden="true"><g class="ol">' + shape + '</g><g class="fl">' + shape + '</g></svg>';
+        } else if (st === "hollow") {
           el.textContent = UNICODE[p] + "\uFE0E";
           if (p[0] === "w") el.setAttribute("data-f", SOLID[t] + "\uFE0E");
         } else if (st === "solid") {
