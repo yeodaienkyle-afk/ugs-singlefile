@@ -37,9 +37,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-
 <div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
 <div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText" type="text"></form></div>
 <script>
-var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/";
+var RAW = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
 var ENGINE = RAW + "main/dokiinvadepoland/engine/";   // Ren'Py 8.5.2 web
-var MOD = RAW + "main/dokiinvadepoland/poland.bin";   // the mod, plus the zip index
+var MOD = RAW + "main/dokiinvadepoland/poland.bin";   // the mod, plus the zip index (in 3 pieces)
 // The original game archives are read out of the Tank Club parts already in this repo.
 var BASE = RAW + "c9f496b6fa7bd9ed64d3378f79416babd6a1c6f8/ddlc/tankclub/part-";
 var PART = 19500000;
@@ -55,6 +55,16 @@ function get(url, tries) {
     throw new Error(e.message + " for " + url.split("/").pop());
   });
 }
+
+async function bigBytes(base, c) {   // joins the <20 MB pieces of one file
+  var out = new Uint8Array(c[0]), off = 0;
+  for (var i = 0; i < c[1]; i++) {
+    var b = await get(base + "." + ("00" + i).slice(-3), 3);
+    out.set(new Uint8Array(await b.arrayBuffer()), off); off += b.size;
+  }
+  return out;
+}
+var WASM;
 
 // GitHub serves .js as plain text, so re-label it before running it.
 function script(blob) {
@@ -92,10 +102,11 @@ async function start() {
       }
     });
     st.textContent = "Downloading mod...";
-    pieces.push(await get(MOD, 3));
+    for (var k = 0; k < 3; k++) { pieces.push(await get(MOD + ".00" + k, 3)); }
     window.gameZipURL = URL.createObjectURL(new Blob(pieces, { type: "application/zip" }));
     st.textContent = "Starting engine...";
-    window.Module = { locateFile: function (name) { return ENGINE + name; } };
+    window.Module = { locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; } };
+    WASM = URL.createObjectURL(new Blob([await get(ENGINE + "renpy.wasm.000", 3), await get(ENGINE + "renpy.wasm.001", 3)], { type: "application/wasm" }));
     var pre = await get(ENGINE + "renpy-pre.js", 3);
     var main = await get(ENGINE + "renpy.js", 3);
     await script(pre);

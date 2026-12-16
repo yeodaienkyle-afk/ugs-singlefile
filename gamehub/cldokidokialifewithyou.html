@@ -37,10 +37,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-
 <div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
 <div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText" type="text"></form></div>
 <script>
-var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/";
+var RAW = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
 var ENGINE = RAW + "main/dokiinvadepoland/engine/";   // Ren'Py 8.5.2 web
 var SMALL = RAW + "main/dokidoki/pink.bin";           // Ren'Py's main.py and renpy/ folder
-var MOD = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-games/aa170b27775ba9678f1ec672ac50ddddcee6476c/alifewithyou/aLifeWithYou-4.2.0-Py2-Renpy7Mod/game/";
+var MOD = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-games@e023482f9e52ba6d5f33f2906d3ae2719a0af9d0/alifewithyou/aLifeWithYou-4.2.0-Py2-Renpy7Mod/game/";
+var CHUNK = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-games@e023482f9e52ba6d5f33f2906d3ae2719a0af9d0/chunks/alwy/";
+var BIG = {"mod_assets": [94298595, 5], "mod_assets2": [77513546, 5], "mod_assets3": [84341421, 5]};   // [size, pieces] of each split file
 var BASE = RAW + "c9f496b6fa7bd9ed64d3378f79416babd6a1c6f8/ddlc/tankclub/part-";
 var PART = 19500000;
 var ORIGINAL = {"images": [67216150, 202325796, 137750644], "audio": [13598, 65206011, 65683283], "fonts": [66215516, 67198874, 1831581]};   // [start, end, size] of each original archive inside the parts
@@ -56,6 +58,15 @@ function get(url, tries) {
     throw new Error(e.message + " for " + url.split("/").pop());
   });
 }
+async function bigBytes(base, c) {   // joins the <20 MB pieces of one file
+  var out = new Uint8Array(c[0]), off = 0;
+  for (var i = 0; i < c[1]; i++) {
+    var b = await get(base + "." + ("00" + i).slice(-3), 3);
+    out.set(new Uint8Array(await b.arrayBuffer()), off); off += b.size;
+  }
+  return out;
+}
+var WASM;
 async function bytes(blob) { return new Uint8Array(await blob.arrayBuffer()); }
 
 // The originals are stored compressed inside the parts, so cut them out and unpack them.
@@ -86,11 +97,11 @@ async function start() {
     function step() { st.textContent = "Downloading game " + (done++) + "/" + total; }
     step();
     for (var n of Object.keys(ORIGINAL)) { files.push([n, await original(n)]); step(); }
-    for (var m of MODFILES) { files.push([m, await bytes(await get(MOD + m + ".rpa", 3))]); step(); }
+    for (var m of MODFILES) { files.push([m, BIG[m] ? await bigBytes(CHUNK + m + ".rpa", BIG[m]) : await bytes(await get(MOD + m + ".rpa", 3))]); step(); }
     window.gameZipURL = URL.createObjectURL(await get(SMALL, 3));
     st.textContent = "Starting engine...";
     window.Module = {
-      locateFile: function (name) { return ENGINE + name; },
+      locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; },
       // Put the big archives straight into the engine's file system, without copying them.
       preRun: [function () {
         FS.mkdirTree("/game");
@@ -98,6 +109,7 @@ async function start() {
         files = [];
       }]
     };
+    WASM = URL.createObjectURL(new Blob([await get(ENGINE + "renpy.wasm.000", 3), await get(ENGINE + "renpy.wasm.001", 3)], { type: "application/wasm" }));
     var pre = await get(ENGINE + "renpy-pre.js", 3);
     var main = await get(ENGINE + "renpy.js", 3);
     await script(pre);
