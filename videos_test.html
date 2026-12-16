@@ -482,6 +482,8 @@ compute();
 <script>
 (function(){
 "use strict";
+window.addEventListener("error",function(e){ document.title="ERR "+e.message+" L"+e.lineno; });
+try{
 var API="https://superagent-49ac7abc.base44.app/functions/ugsAccount";
 var GAME="clplaylists", LS="ugs:playlists:v1", LSA="ugs:auth";
 function $(id){ return document.getElementById(id); }
@@ -1172,6 +1174,8 @@ syncCards();
 setTimeout(syncCards,120);
 setTimeout(syncCards,600);
 if(tok()) cloudPull();
+document.title="DBG by="+Object.keys(BY).length+" cards="+($("grid")?$("grid").getElementsByClassName("card").length:-1)+" btn="+($("grid")?$("grid").getElementsByClassName("addpl").length:-1)+" k="+($("grid")&&$("grid").getElementsByClassName("card")[0]?keyForCard($("grid").getElementsByClassName("card")[0]):"none");
+}catch(err){ document.title="BOOTFAIL "+err.message; }
 })();
 
 </script>
