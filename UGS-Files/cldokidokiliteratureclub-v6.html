@@ -337,9 +337,28 @@
           }
         };
         </script>
-        <script>window.gameZipURL = "https://media.base44.com/files/public/6b094fb210c40ebf025704a6/d92f0e01fe1405917b6be20b22577ce2_game-v6.zip";</script>
         <script>
-            var listener = function() {
+            window.gameZipURL = "";
+            window.__ugsZipParts = ["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v6/part1","https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v6/part2"];
+            window.__ugsZipReady = new Promise(function (resolve, reject) {
+                var bufs = new Array(window.__ugsZipParts.length), left = bufs.length, dead = false;
+                window.__ugsZipParts.forEach(function (p, i) {
+                    fetch(p).then(function (r) {
+                        if (!r.ok) { throw new Error("part " + (i + 1)); }
+                        return r.arrayBuffer();
+                    }).then(function (b) {
+                        if (dead) { return; }
+                        bufs[i] = b; left -= 1;
+                        if (left === 0) {
+                            try { window.gameZipURL = URL.createObjectURL(new Blob(bufs, { type: "application/zip" })); resolve(); }
+                            catch (e) { dead = true; reject(e); }
+                        }
+                    }).catch(function (e) { if (!dead) { dead = true; reject(e); } });
+                });
+            });
+        </script>
+        <script>
+            var boot = function() {
                 var element = document.getElementById("canvas");
                 element.classList.remove("hidden");
 
@@ -353,8 +372,11 @@
                 scriptPre.onload = function () { window.onSavegamesImport = window.__ugsImportSaves; };
                 document.body.appendChild(scriptPre);
                 document.body.appendChild(scriptMain);
-
+            };
+            var listener = function() {
                 document.removeEventListener("click", listener);
+                if (window.__ugsZipReady) { window.__ugsZipReady.then(boot, boot); return; }
+                boot();
             };
             document.addEventListener("click", listener);
         </script>
