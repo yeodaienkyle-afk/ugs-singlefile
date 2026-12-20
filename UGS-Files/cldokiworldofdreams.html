@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<title>World Of Dreams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
+#canvas,#overlayDiv{position:absolute;top:0;left:0;width:100%;height:100%;border:0 none}
+#overlayDiv{pointer-events:none}
+#presplash{display:none}
+#status{position:absolute;top:45%;left:0;right:0;text-align:center;z-index:10;padding:0 16px}
+#start{font-size:18px;padding:12px 24px;cursor:pointer}
+.hidden{visibility:hidden}
+#statusDiv,#inputDiv{position:absolute;top:0;left:0;right:0;margin:auto;width:50%;min-width:300px;padding:10px;background:rgba(0,0,0,.75);z-index:11}
+#statusTextDiv{max-height:40vh;overflow:auto;font-size:14px}
+#statusProgress{width:100%}
+#ContextContainer{position:absolute;left:0;top:0;z-index:12}
+#ContextContainer.shown{background:rgba(0,0,0,.6);padding-right:6px}
+#ContextButton{font-size:xx-large;padding:10px;cursor:pointer;opacity:.6}
+#ContextMenu a{display:block;color:#ddd;margin:8px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<div id="overlayDiv"></div>
+<img id="presplash" alt="">
+<div id="status"><button id="start">Play World Of Dreams (about 950 MB download)</button></div>
+<div id="ContextContainer"><a id="ContextButton">&#8801;</a>
+  <div id="ContextMenu" style="display:none">
+    <input id="ID_SavegamesImport" type="file" accept="application/zip" onchange="onSavegamesImport(this)" style="display:none">
+    <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Import Saves</a>
+    <a href="javascript:onSavegamesExport();">Export Saves</a>
+    <a href="javascript:FSDownload('/log.txt','text/plain');">Download Log</a>
+  </div>
+</div>
+<div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
+<div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText" type="text"></form></div>
+<script>
+var RAW = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
+var ENGINE = RAW + "main/dokiinvadepoland/engine/";   // Ren'Py 8.5.2 web
+var SMALL = RAW + "main/dokidoki/wod.bin";           // Ren'Py's main.py and renpy/ folder
+var MOD = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-games@95b6a5748c2f2e7ea221dd60b4d76370166516a3/worldofdreams/World%20Of%20Dreams%20Version%201.4/game/";
+var CHUNK = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-games@0aa7838131fa51cbe6a1359a981ce75704533d34/chunks/wod/";
+var BIG = {"mod_assets": [93989347, 5], "mod_assets2": [53989556, 3], "mod_assets3": [59871952, 4], "mod_assets4": [92737201, 5], "mod_assets5": [94168015, 5], "mod_assets6": [94309094, 5], "mod_assets7": [94324459, 5], "mod_assets8": [89651231, 5], "mod_assets9": [69168771, 4]};   // [size, pieces] of each split file
+var BASE = RAW + "c9f496b6fa7bd9ed64d3378f79416babd6a1c6f8/ddlc/tankclub/part-";
+var PART = 19500000;
+var ORIGINAL = {"images": [67216150, 202325796, 137750644], "audio": [13598, 65206011, 65683283], "fonts": [66215516, 67198874, 1831581]};   // [start, end, size] of each original archive inside the parts
+var MODFILES = ["mod_assets","mod_assets2","mod_assets3","mod_assets4","mod_assets5","mod_assets6","mod_assets7","mod_assets8","mod_assets9","scripts","submods"];
+var st = document.getElementById("status");
+
+function get(url, tries) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) { throw new Error("HTTP " + r.status); }
+    return r.blob();
+  }).catch(function (e) {
+    if (tries > 1) { return get(url, tries - 1); }
+    throw new Error(e.message + " for " + url.split("/").pop());
+  });
+}
+async function bigBytes(base, c) {   // joins the <20 MB pieces of one file
+  var out = new Uint8Array(c[0]), off = 0;
+  for (var i = 0; i < c[1]; i++) {
+    var b = await get(base + "." + ("00" + i).slice(-3), 3);
+    out.set(new Uint8Array(await b.arrayBuffer()), off); off += b.size;
+  }
+  return out;
+}
+var WASM;
+async function bytes(blob) { return new Uint8Array(await blob.arrayBuffer()); }
+
+// The originals are stored compressed inside the parts, so cut them out and unpack them.
+async function original(name) {
+  var r = ORIGINAL[name], pieces = [];
+  for (var i = Math.floor(r[0] / PART); i <= Math.floor((r[1] - 1) / PART); i++) {
+    var part = await get(BASE + ("00" + i).slice(-3), 3);
+    pieces.push(part.slice(Math.max(r[0] - i * PART, 0), Math.min(r[1] - i * PART, PART)));
+  }
+  var stream = new Blob(pieces).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return bytes(await new Response(stream).blob());
+}
+
+// GitHub serves .js as plain text, so re-label it before running it.
+function script(blob) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    s.src = URL.createObjectURL(new Blob([blob], { type: "text/javascript" }));
+    s.onload = resolve;
+    s.onerror = function () { reject(new Error("engine script blocked")); };
+    document.body.appendChild(s);
+  });
+}
+
+async function start() {
+  try {
+    var files = [], done = 0, total = MODFILES.length + 3;
+    function step() { st.textContent = "Downloading game " + (done++) + "/" + total; }
+    step();
+    for (var n of Object.keys(ORIGINAL)) { files.push([n, await original(n)]); step(); }
+    for (var m of MODFILES) { files.push([m, BIG[m] ? await bigBytes(CHUNK + m + ".rpa", BIG[m]) : await bytes(await get(MOD + m + ".rpa", 3))]); step(); }
+    window.gameZipURL = URL.createObjectURL(await get(SMALL, 3));
+    st.textContent = "Starting engine...";
+    window.Module = {
+      locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; },
+      // Put the big archives straight into the engine's file system, without copying them.
+      preRun: [function () {
+        FS.mkdirTree("/game");
+        files.forEach(function (f) { FS.writeFile("/game/" + f[0] + ".rpa", f[1], { canOwn: true }); });
+        files = [];
+      }]
+    };
+    WASM = URL.createObjectURL(new Blob([await get(ENGINE + "renpy.wasm.000", 3), await get(ENGINE + "renpy.wasm.001", 3)], { type: "application/wasm" }));
+    var pre = await get(ENGINE + "renpy-pre.js", 3);
+    var main = await get(ENGINE + "renpy.js", 3);
+    await script(pre);
+    await script(main);
+    st.style.display = "none";
+  } catch (e) {
+    st.textContent = "Could not load the game: " + e.message;
+  }
+}
+document.getElementById("start").onclick = start;
+</script>
+</body>
+</html>
