@@ -818,6 +818,7 @@ let files = [
   "cldokidokisalvremake",
   "cldokipuristmod",
   "cldokidokiddsdr",
+  "cldokisansddlcrevived",
   "cldomeromantik",
   "clDominoes",
   "cldonkeykong",
@@ -3585,7 +3586,7 @@ const lower = file.toLowerCase();
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
         if (file === "clragdollhithacked") btn.value = "clragdollhit (hacked)";
         if (file === "ragdollarchershacked") btn.value = "clragdollarchers (hacked)";
-        if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue" || file === "cldokidokialifewithyou" || file === "cldokidokiddlchtshitpost" || file === "cldokisavetheliteratureclub" || file === "cldokiselfembodiment" || file === "cldokidokifinedate" || file === "cldokiworldofdreams" || file === "cldokidokisalvremake" || file === "cldokipuristmod" || file === "cldokidokiddsdr") btn.value += " (dokidokiliteratureclub)";
+        if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue" || file === "cldokidokialifewithyou" || file === "cldokidokiddlchtshitpost" || file === "cldokisavetheliteratureclub" || file === "cldokiselfembodiment" || file === "cldokidokifinedate" || file === "cldokiworldofdreams" || file === "cldokidokisalvremake" || file === "cldokipuristmod" || file === "cldokidokiddsdr" || file === "cldokisansddlcrevived") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
           /* play gate: agree once per launch before the game loads */
           if (!window.__ugPlayOK) { __ugShowPlayGate(file, btn); return; }
