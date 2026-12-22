@@ -51,7 +51,7 @@ function get(url, tries) {
     if (!r.ok) { throw new Error("HTTP " + r.status); }
     return r.blob();
   }).catch(function (e) {
-    if (tries > 1) { return get(url, tries - 1); }
+    if (tries > 1) { return new Promise(function (ok) { setTimeout(ok, 2500 * (5 - Math.min(tries, 4) + 1)); }).then(function () { return get(url, tries - 1); }); }
     throw new Error(e.message + " for " + url.split("/").pop());
   });
 }
