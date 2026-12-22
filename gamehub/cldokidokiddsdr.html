@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-
 <div id="statusDiv" class="hidden"><div id="statusTextDiv"></div><progress id="statusProgress" max="100" value="0"></progress></div>
 <div id="inputDiv" class="hidden"><form id="inputForm"><div id="inputPrompt"></div><input id="inputText" type="text"></form></div>
 <script>
-var RAW = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@";
+var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/";
 var ENGINE = RAW + "main/dokiinvadepoland/engine/";   // Ren'Py 8.5.2 web
 var SMALL = RAW + "main/dokidoki/ddsdr.bin";           // Ren'Py's main.py and renpy/ folder
 var MOD = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-games/cf3d334c7aedc6057a8e86a412ece68e41c35299/ddsdr/DDSDR-1.0.1-Renpy7Mod/game/";
@@ -115,9 +115,29 @@ async function start() {
     await script(pre);
     await script(main);
     st.style.display = "none";
+    bootBanner();
   } catch (e) {
     st.textContent = "Could not load the game: " + e.message;
   }
+}
+
+// Shows that the engine is still starting (big games take minutes) and any errors it prints.
+function bootBanner() {
+  var d = document.createElement("div"), t0 = Date.now(), lines = [];
+  d.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:20;max-width:90%;font:12px/1.4 sans-serif;color:#fff;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:6px;white-space:pre-wrap;cursor:pointer";
+  d.title = "click to hide";
+  d.onclick = function () { clearInterval(iv); d.remove(); };
+  document.body.appendChild(d);
+  function draw() {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    d.textContent = "Starting the game... " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) + " (a big game can take several minutes, click to hide)" + (lines.length ? "\n" + lines.join("\n") : "");
+  }
+  function add(m) { lines.push(String(m).slice(0, 300)); if (lines.length > 5) lines.shift(); draw(); }
+  var ce = console.error; console.error = function () { try { add([].join.call(arguments, " ")); } catch (x) {} return ce.apply(console, arguments); };
+  window.addEventListener("error", function (e) { add("Error: " + (e.message || "script failed")); });
+  window.addEventListener("unhandledrejection", function (e) { add("Error: " + (e.reason && e.reason.message || e.reason)); });
+  var iv = setInterval(draw, 1000); draw();
+  setTimeout(function () { clearInterval(iv); d.remove(); }, 20 * 60 * 1000);
 }
 document.getElementById("start").onclick = start;
 </script>
