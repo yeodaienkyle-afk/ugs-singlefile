@@ -372,13 +372,7 @@ function launchDrive(id,name){
   var w=null;
   try{ w=window.open("about:blank","_blank"); }catch(err){}
   if(w&&w.document){ try{ w.document.open(); w.document.write(doc); w.document.close(); return; }catch(err2){} }
-  var playerEl=document.getElementById("player"), pFrame=document.getElementById("pframe"),
-      pTitle=document.getElementById("ptitle"), pDrive=document.getElementById("pdrive"), pClose=document.getElementById("pclose");
-  if(!playerEl||!pFrame) return;
-  pTitle.textContent=name;
-  if(pDrive) pDrive.href="https://drive.google.com/file/d/"+id+"/view";
-  if(pClose) pClose.onclick=function(){ playerEl.classList.remove("on"); pFrame.src="about:blank"; };
-  pFrame.src=url; playerEl.classList.add("on");
+  alert("allow popups for this page so videos can open in a new tab");
 }
 pickBtns.onclick=function(e){
   var a=e.target.closest?e.target.closest("a"):null; if(!a) return;
@@ -445,7 +439,7 @@ compute();
   <div class="pbar">
     <button class="hbtn" id="pvback" type="button">&#8249; back</button>
     <h2 id="pvtitle"></h2>
-    <button class="hbtn on" id="pvplay" type="button">play all</button>
+    <button class="hbtn on" id="pvplay" type="button">play first</button>
     <button class="hbtn" id="pvshuffle" type="button">shuffle</button>
     <button class="hbtn" id="pvren" type="button">rename</button>
     <button class="hbtn" id="pvdel" type="button">delete</button>
@@ -830,15 +824,30 @@ function playerClose(){
   $("player").classList.remove("on");
   if(P.ctx&&P.ctx.type==="playlist") openPlView(P.ctx.id);
 }
+function openItem(it){
+  if(!it) return;
+  if(it.series){
+    var sf=it.c&&it.c.sf;
+    if(typeof ugsOpenPage==="function"&&sf) ugsOpenPage("shows.html","f="+sf,"Shows");
+    else if(it.c&&it.c.u) window.open(it.c.u,"_blank","noopener");
+    return;
+  }
+  if(!it.id){
+    if(it.c&&it.c.u) window.open(it.c.u,"_blank","noopener");
+    return;
+  }
+  if(it.c&&it.c.a==="M18"&&typeof gateOK==="function"&&!gateOK()){
+    gateOpen(function(){ launchDrive(it.id,it.t); });
+    return;
+  }
+  launchDrive(it.id,it.t);
+}
 function startQueue(items,opt){
   opt=opt||{};
   if(!items||!items.length){ toast("nothing to play"); return; }
-  P.q=items.slice();
-  P.shuf=!!opt.shuffle;
-  if(P.shuf) shuffleArr(P.q);
-  P.ctx=opt.ctx||null;
-  playerOpen();
-  playIndex(0);
+  var q=items.slice();
+  if(opt.shuffle) shuffleArr(q);
+  openItem(q[0]);
 }
 function playIndex(i){
   if(!P.q.length) return;
@@ -930,12 +939,6 @@ if(typeof origCard==="function"){
     return i<0?html:(html.slice(0,i+1)+extra+html.slice(i+1));
   };
 }
-var origLaunch=window.launchDrive;
-window.launchDrive=function(id,name){
-  if(!id){ if(origLaunch) return origLaunch.apply(null,arguments); return; }
-  startQueue([{k:"",t:name||"video",img:"",id:id,series:false,c:null}],{ctx:{type:"single"}});
-};
-
 /* ---------------- wire up ---------------- */
 var grid=$("grid");
 if(grid){
@@ -1044,8 +1047,8 @@ $("pvshuffle").onclick=function(){
   var pl=findPl(pvId); if(!pl) return;
   var items=queueFromKeys(pl.items);
   if(!items.length){ toast("that playlist is empty"); return; }
-  startQueue(items,{shuffle:true,ctx:{type:"playlist",id:pl.id}});
-  toast("shuffling");
+  startQueue(items,{shuffle:true});
+  toast("opening a random one");
 };
 $("pvren").onclick=function(){
   var pl=findPl(pvId); if(!pl) return;
@@ -1073,9 +1076,7 @@ $("pvitems").onclick=function(e){
     var items=queueFromKeys(pl.items);
     var at=i<0?0:i;
     if(!items.length){ toast("that playlist is empty"); return; }
-    playerOpen();
-    P.q=items; P.shuf=false; P.ctx={type:"playlist",id:pl.id};
-    playIndex(at);
+    openItem(items[at]);
   }
 };
 
