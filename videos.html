@@ -129,7 +129,6 @@ body.selmode .card{cursor:pointer}
 #player.on{display:flex}
 #pmain{flex:1;display:flex;min-height:0}
 #pstage{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-height:0}
-#pstage video{width:100%;height:100%;background:#000;display:block}
 #pstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
 #pnote{position:absolute;inset:auto 0 0 0;background:rgba(8,10,16,.92);border-top:1px solid var(--line);color:#d6dae2;font:13px/1.5 inherit;padding:10px 14px;display:none;text-align:center}
 #pnote.on{display:block}
@@ -144,8 +143,6 @@ body.selmode .card{cursor:pointer}
 .qrow span{font-size:12.5px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pctl{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:#0b0d12;flex-wrap:wrap}
 .pctl #pcount{font:600 12px inherit;color:var(--muted);margin-left:auto}
-#pbar2{height:3px;background:#1b2030;position:relative;flex:none}
-#pbar2 i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent)}
 
 #plsheet{position:fixed;inset:0;background:rgba(4,5,8,.78);display:none;place-items:center;z-index:100;padding:18px}
 #plsheet.on{display:grid}
@@ -466,20 +463,16 @@ compute();
   </div>
   <div id="pmain">
     <div id="pstage">
-      <video id="pvid" controls playsinline preload="metadata"></video>
       <iframe id="pframe" allow="autoplay; fullscreen" allowfullscreen></iframe>
       <div id="pnote"></div>
     </div>
     <div id="pqueue"></div>
   </div>
-  <div id="pbar2"><i id="pfill"></i></div>
   <div class="pctl">
     <button class="hbtn" id="pprev" type="button" title="previous">&#9198;</button>
-    <button class="hbtn" id="pplay" type="button" title="play / pause">&#9199;</button>
     <button class="hbtn" id="pnext" type="button" title="next">&#9197;</button>
     <button class="hbtn" id="pshuf" type="button">shuffle</button>
     <button class="hbtn on" id="ploop" type="button">loop</button>
-    <button class="hbtn on" id="pauto" type="button">autoplay</button>
     <span id="pcount"></span>
   </div>
 </div>
@@ -517,18 +510,6 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function slug(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
 function nowId(){ return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
-/* ---- media source -------------------------------------------------------
-   Google Drive refuses to hand file bytes to another site's <video>, so a
-   playlist can't auto-advance from a Drive file by itself. Point PROXY at a
-   tiny streaming proxy (see stream-proxy/worker.js) and every video plays
-   straight in the <video> element: real duration, real end event, so
-   autoplay / loop / shuffle all work. Leave it empty to use the Drive
-   preview box instead (no end event, so autoplay has to be tapped).        */
-var PROXY=(typeof window!=="undefined"&&window.UGS_MEDIA_PROXY)||"";
-function streamUrl(id){
-  if(PROXY) return PROXY.replace(/\/+$/,"")+"/?id="+encodeURIComponent(id);
-  return "https://drive.usercontent.google.com/download?id="+encodeURIComponent(id)+"&export=download&confirm=t";
-}
 var toastT=null;
 function toast(m){
   var el=$("pltoast"); if(!el) return;
@@ -827,7 +808,7 @@ function renderPlView(){
 }
 
 /* ---------------- player ---------------- */
-var P={q:[],i:0,shuf:false,loop:true,auto:true,ctx:null,frameMode:false,wd:null};
+var P={q:[],i:0,shuf:false,loop:true,ctx:null};
 function shuffleArr(a){
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   return a;
@@ -844,11 +825,8 @@ function queueFromKeys(keys){
 }
 function playerOpen(){ $("player").classList.add("on"); }
 function playerClose(){
-  var v=$("pvid"), f=$("pframe");
-  try{ v.pause(); }catch(e){}
-  v.removeAttribute("src"); try{ v.load(); }catch(e){}
+  var f=$("pframe");
   f.src="about:blank"; f.style.display="none";
-  clearTimeout(P.wd);
   $("player").classList.remove("on");
   if(P.ctx&&P.ctx.type==="playlist") openPlView(P.ctx.id);
 }
@@ -882,14 +860,10 @@ function playIndex(i){
   loadItem(it);
 }
 function loadItem(it){
-  var v=$("pvid"), f=$("pframe"), note=$("pnote");
-  P.frameMode=false;
-  clearTimeout(P.wd);
-  f.style.display="none"; f.src="about:blank";
-  v.style.display="block";
+  var f=$("pframe"), note=$("pnote");
+  f.src="about:blank"; f.style.display="none";
   note.classList.remove("on"); note.innerHTML="";
   if(it.series){
-    v.style.display="none"; v.removeAttribute("src"); try{ v.load(); }catch(e){}
     note.innerHTML='this one is a series, not a single file. <button class="hbtn mini" id="popenep" type="button">open the episode list</button>';
     note.classList.add("on");
     $("popenep").onclick=function(){
@@ -900,36 +874,16 @@ function loadItem(it){
     return;
   }
   if(!it.id){
-    v.style.display="none";
     note.innerHTML='no direct file for this one. <a class="hbtn mini" href="'+esc(it.c?it.c.u:"#")+'" target="_blank" rel="noopener">open the folder</a>';
     note.classList.add("on");
     return;
   }
-  if(it.img) v.setAttribute("poster",it.img);
-  v.src=streamUrl(it.id);
-  var pr=null;
-  try{ pr=v.play(); }catch(e){}
-  if(pr&&pr.catch) pr.catch(function(){
-    if(P.frameMode) return;
-    note.innerHTML="press <b>play</b> to start (the browser wants a tap first).";
-    note.classList.add("on");
-  });
-  P.wd=setTimeout(function(){
-    if(!P.frameMode&&v.readyState===0&&$("player").classList.contains("on")) fallbackFrame(it);
-  },PROXY?30000:14000);
-}
-function fallbackFrame(it){
-  if(P.frameMode) return;
-  P.frameMode=true;
-  clearTimeout(P.wd);
-  var v=$("pvid"), f=$("pframe"), note=$("pnote");
-  try{ v.pause(); }catch(e){}
-  v.removeAttribute("src"); try{ v.load(); }catch(e){}
-  v.style.display="none";
   f.src="https://drive.google.com/file/d/"+it.id+"/preview";
   f.style.display="block";
-  note.innerHTML="this file won't stream directly, so it's playing in the Drive preview. the preview can't report when it ends, so autoplay waits for you — hit <b>&#9197;</b> for the next one.";
-  note.classList.add("on");
+  if(P.q.length>1){
+    note.innerHTML="playing in the Drive preview. it can't tell when a video ends, so hit <b>&#9197;</b> for the next one.";
+    note.classList.add("on");
+  }
 }
 function nextUp(){
   if(P.i+1<P.q.length) playIndex(P.i+1);
@@ -937,8 +891,6 @@ function nextUp(){
   else endOfQueue();
 }
 function prevUp(){
-  var v=$("pvid");
-  if(!P.frameMode&&v&&v.currentTime>4){ try{ v.currentTime=0; return; }catch(e){} }
   if(P.i-1>=0) playIndex(P.i-1);
   else if(P.loop&&P.q.length) playIndex(P.q.length-1);
 }
@@ -959,7 +911,6 @@ function paintPlayer(){
   else dr.style.display="none";
   $("pshuf").className="hbtn"+(P.shuf?" on":"");
   $("ploop").className="hbtn"+(P.loop?" on":"");
-  $("pauto").className="hbtn"+(P.auto?" on":"");
   var q=$("pqueue");
   q.innerHTML="<h3>queue</h3>"+P.q.map(function(x,i){
     return '<div class="qrow'+(i===P.i?' cur':'')+'" data-i="'+i+'"><img src="'+(x.img||"")+'" alt="" loading="lazy"><span>'+esc(x.t)+'</span></div>';
@@ -1133,12 +1084,6 @@ $("pback").onclick=playerClose;
 $("pqueuebtn").onclick=function(){ $("player").classList.toggle("queued"); };
 $("pprev").onclick=prevUp;
 $("pnext").onclick=nextUp;
-$("pplay").onclick=function(){
-  var v=$("pvid");
-  if(P.frameMode) return;
-  if(v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
-  else v.pause();
-};
 $("pshuf").onclick=function(){
   P.shuf=!P.shuf;
   if(P.shuf){
@@ -1150,31 +1095,11 @@ $("pshuf").onclick=function(){
   toast(P.shuf?"shuffle on":"shuffle off");
 };
 $("ploop").onclick=function(){ P.loop=!P.loop; paintPlayer(); toast(P.loop?"loop playlist on":"loop off"); };
-$("pauto").onclick=function(){ P.auto=!P.auto; paintPlayer(); toast(P.auto?"autoplay next on":"autoplay off"); };
 $("pqueue").onclick=function(e){
   var r=e.target.closest?e.target.closest(".qrow"):null;
   if(!r) return;
   playIndex(parseInt(r.getAttribute("data-i"),10)||0);
 };
-(function(){
-  var v=$("pvid");
-  v.addEventListener("ended",function(){
-    if(P.auto) nextUp(); else paintPlayer();
-  });
-  v.addEventListener("error",function(){
-    var it=P.q[P.i];
-    if(it&&it.id&&!P.frameMode) fallbackFrame(it);
-  });
-  v.addEventListener("timeupdate",function(){
-    var f=$("pfill");
-    if(!f) return;
-    var d=v.duration;
-    f.style.width=(d&&isFinite(d))?((v.currentTime/d)*100).toFixed(2)+"%":"0%";
-  });
-  v.addEventListener("play",function(){ var b=$("pplay"); if(b) b.innerHTML="&#10074;&#10074;"; });
-  v.addEventListener("pause",function(){ var b=$("pplay"); if(b) b.innerHTML="&#9199;"; });
-})();
-
 $("authbtn").onclick=function(){
   var a=authGet();
   if(a&&a.username){
