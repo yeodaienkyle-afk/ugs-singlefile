@@ -111,8 +111,19 @@
     <script>
       // Same steps as master-loader.js, which can't find its own folder once it runs from a blob.
       window.config.unityWebglLoaderUrl = "/UnityLoader.js";
-      loadRaw("MobileDetect.js").then(function () { return loadRaw("poki-sdk.js"); })
+      // The Poki ad SDK adds nothing here and stalls when it runs from a blob, so it is replaced by a stub.
+      var ok = function () { return Promise.resolve(); };
+      window.PokiSDK = new Proxy({
+        init: ok, initWithVideoHB: ok, commercialBreak: ok, getLeaderboard: ok,
+        rewardedBreak: function () { return Promise.resolve(false); },
+        getSharableURL: function () { return Promise.reject(); },
+        shareableURL: function () { return Promise.reject(); },
+        getURLParam: function () { return ""; }
+      }, { get: function (t, k) { return k in t ? t[k] : function () { return Promise.resolve(); }; } });
+      loadRaw("MobileDetect.js")
         .then(function () { return loadRaw("unity-2020.js"); })
+        // The game starts from window.onload, which has already fired by now.
+        .then(function () { if (document.readyState === "complete" && window.onload) { window.onload(); } })
         .catch(function (e) { document.body.textContent = "Could not load the game: " + e.message; });
     </script>
   </body>
