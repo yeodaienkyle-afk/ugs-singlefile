@@ -10,8 +10,40 @@
 
   
     <base
-      href="https://cdn.jsdelivr.net/gh/bubblfan/google-class@main/ragdoll-hit/"
+      href="https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-games/b2fd9c478d29edb5d994acb99b6a9a4f23026bc7/ragdoll-hit/"
     />
+    <script>
+      // GitHub's raw host sends scripts as plain text and the browser refuses to run them,
+      // so any script added from there is fetched first and run from a blob with the right type.
+      (function () {
+        var HOST = "raw.githubusercontent.com";
+        ["appendChild", "insertBefore"].forEach(function (m) {
+          var orig = Node.prototype[m];
+          Node.prototype[m] = function (node) {
+            var self = this, args = arguments;
+            if (node && node.tagName === "SCRIPT" && node.src && node.src.indexOf(HOST) > 0 && !node.__fixed) {
+              node.__fixed = true;
+              fetch(node.src).then(function (r) {
+                if (!r.ok) { throw new Error("HTTP " + r.status); }
+                return r.arrayBuffer();
+              }).then(function (b) {
+                node.src = URL.createObjectURL(new Blob([b], { type: "text/javascript" }));
+                orig.apply(self, args);
+              }).catch(function () { node.dispatchEvent(new Event("error")); });
+              return node;
+            }
+            return orig.apply(this, args);
+          };
+        });
+        window.loadRaw = function (file) {
+          return new Promise(function (ok, bad) {
+            var s = document.createElement("script");
+            s.src = document.baseURI + file; s.onload = ok; s.onerror = function () { bad(new Error("could not load " + file)); };
+            document.head.appendChild(s);
+          });
+        };
+      })();
+    </script>
     <meta name="robots" content="noindex,nofollow" />
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -74,9 +106,14 @@
         },
       };
     </script>
-    <script src="MobileDetect.js"></script>
   </head>
   <body>
-    <script src="master-loader.js"></script>
+    <script>
+      // Same steps as master-loader.js, which can't find its own folder once it runs from a blob.
+      window.config.unityWebglLoaderUrl = "/UnityLoader.js";
+      loadRaw("MobileDetect.js").then(function () { return loadRaw("poki-sdk.js"); })
+        .then(function () { return loadRaw("unity-2020.js"); })
+        .catch(function (e) { document.body.textContent = "Could not load the game: " + e.message; });
+    </script>
   </body>
 </html>
