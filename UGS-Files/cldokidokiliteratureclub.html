@@ -287,6 +287,82 @@
             .ugs-hint code {
                 color: #ffd0e4;
             }
+
+            .ugs-btn.warn {
+                border-color: #c0392b;
+                background: rgba(192, 57, 43, .12);
+            }
+            .ugs-btn.warn:hover {
+                background: rgba(192, 57, 43, .3);
+                border-color: #ff6b5b;
+            }
+            .ugs-btn.warn b { color: #ff9b8f; }
+            #ugsGate {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 200;
+                background: rgba(0, 0, 0, .88);
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                box-sizing: border-box;
+                font-family: Montserrat, sans-serif;
+            }
+            #ugsGate.open { display: flex; }
+            #ugsGateBox {
+                background: #1a1216;
+                border: 1px solid #c0392b;
+                border-radius: 12px;
+                color: #eee;
+                width: min(620px, 100%);
+                max-height: 92vh;
+                overflow-y: auto;
+                padding: 22px 24px;
+                box-sizing: border-box;
+            }
+            #ugsGateBox h2 { margin: 0 0 4px; color: #ff9b8f; font-size: 22px; }
+            #ugsGateBox .sub { color: #b9a9b0; font-size: 13px; margin: 0 0 14px; }
+            #ugsTerms {
+                background: rgba(255, 255, 255, .05);
+                border: 1px solid #3a2a31;
+                border-radius: 8px;
+                padding: 10px 14px;
+                font-size: 13px;
+                line-height: 1.5;
+                max-height: 30vh;
+                overflow-y: auto;
+                margin-bottom: 14px;
+            }
+            #ugsTerms p { color: #ddd; margin: 0 0 8px; }
+            #ugsTerms ul { margin: 4px 0 8px; padding-left: 20px; color: #ddd; }
+            .ugs-check {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                font-size: 14px;
+                margin: 8px 0;
+                cursor: pointer;
+                color: #eee;
+            }
+            .ugs-check input { margin-top: 3px; width: 17px; height: 17px; flex: none; }
+            .ugs-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+            .ugs-actions button {
+                font-family: Montserrat, sans-serif;
+                font-size: 14px;
+                border-radius: 8px;
+                padding: 9px 18px;
+                cursor: pointer;
+                border: 1px solid #666;
+                background: #2a2a2a;
+                color: #eee;
+            }
+            #ugsGateOk { background: #a3261a; border-color: #ff6b5b; color: #fff; }
+            #ugsGateOk:disabled { opacity: .4; cursor: not-allowed; }
+            #ugsCaptchaStep { display: none; margin-top: 14px; text-align: center; }
+            #ugsCaptchaStep p { color: #ddd; font-size: 14px; margin: 0 0 10px; }
+            #ugsCaptchaBox { display: inline-block; min-height: 78px; }
+            #ugsCaptchaMsg { color: #ff9b8f; font-size: 13px; margin-top: 8px; }
         </style>
     </head>
 
@@ -310,6 +386,36 @@
                 <p class="ugs-hint">Add <code>?v=v27</code> to the address to skip this screen.</p>
             </div>
             <p class="disclaimer">DDLC is NOT our property in anyway and shall all the rights of the presented IP belong to Team Salvato. This content knowingly violates Team Salvato's official IP guidelines, though we do not condone any further violation of such guidelines. Sorry not sorry.</p>
+        </div>
+        <div id="ugsGate" role="dialog" aria-modal="true" aria-labelledby="ugsGateTitle">
+            <div id="ugsGateBox">
+                <h2 id="ugsGateTitle">Content warning: Original build</h2>
+                <p class="sub">Please read this before you continue.</p>
+                <div id="ugsTerms">
+                    <p><b>Terms of Play</b></p>
+                    <p>This is the unedited, original Doki Doki Literature Club. It is a psychological horror game that starts out looking like a cute dating sim. By continuing you agree to the following:</p>
+                    <ul>
+                        <li>The game contains <b>graphic and disturbing content</b>: suicide, self-harm, depression, abuse, blood, and violent scenes.</li>
+                        <li>It uses <b>jump scares, sudden loud sounds, screen glitches, flashing effects and disturbing imagery</b> without further warning.</li>
+                        <li>It is <b>not suitable for anyone under 13</b>, and it can be upsetting for people who are easily frightened or who are struggling with their mental health.</li>
+                        <li>You can quit at any time. If it gets to be too much, close the tab. Safer, edited builds are available on the previous screen.</li>
+                        <li>You play at your own risk and are responsible for your own wellbeing. This page is not responsible for any distress caused.</li>
+                    </ul>
+                    <p>If you are struggling or thinking about hurting yourself, please do not play this game. Talk to a trusted adult or contact a local crisis line instead.</p>
+                </div>
+                <label class="ugs-check"><input type="checkbox" class="ugs-gate-cb"><span>I am <b>at least 13 years old</b>.</span></label>
+                <label class="ugs-check"><input type="checkbox" class="ugs-gate-cb"><span>I am <b>not easily frightened</b> and I am <b>fully prepared</b> for horror, jump scares, gore, and disturbing themes.</span></label>
+                <label class="ugs-check"><input type="checkbox" class="ugs-gate-cb"><span>I have read and agree to the Terms of Play above, and I am choosing to play the original build.</span></label>
+                <div id="ugsCaptchaStep">
+                    <p>Last step: confirm you're human.</p>
+                    <div id="ugsCaptchaBox"></div>
+                    <div id="ugsCaptchaMsg"></div>
+                </div>
+                <div class="ugs-actions">
+                    <button type="button" id="ugsGateCancel">Go back</button>
+                    <button type="button" id="ugsGateOk" disabled>I confirm</button>
+                </div>
+            </div>
         </div>
         <div id=ContextContainer><a id=ContextButton>≡</a><br>
             <div id=ContextMenu style=display:none>
@@ -426,6 +532,7 @@
             {id:"v14", label:"v14 (buggy)", note:"Hardened infinite-loop guard", url:"", parts:["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v14/part1","https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v14/part2"]},
             {id:"v15", label:"v15 (buggy)", note:"Loop guard fix, stable build", url:"", parts:["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v15/part1","https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v15/part2"]},
             {id:"v16", label:"v16 (buggy)", note:"Save translator, old saves resume at chapter start", url:"", parts:["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v16/part1","https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v16/part2"]},
+            {id:"original", label:"Original (horror)", gated:true, note:"The unedited game with every scare left in. 13+ only. Asks you to confirm and solve a captcha first.", url:"", parts:["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v6/part1","https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-ddlc/main/ddlc/v6/part2"]},
         ];
         window.gameZipURL = "";
         </script>
@@ -486,6 +593,8 @@
                 }
                 if (!v) { return false; }
 
+                if (v.gated && !window.__ugsGatePassed[v.id]) { gateOpen(v); return true; }
+
                 window.__ugsVersion = v.id;
                 try { localStorage.setItem("ugs_ddlc_version", v.id); } catch (e) {}
 
@@ -508,6 +617,91 @@
             }
             window.__ugsPick = ugsPick;
 
+            /* ---- Original build gate: terms + age/consent confirm, then reCAPTCHA ---- */
+            /* Replace with your own v2 checkbox site key (google.com/recaptcha/admin) for your domain.
+               This default is Google's public TEST key: it always passes and shows a "testing only" banner. */
+            window.UGS_RECAPTCHA_SITEKEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+            window.__ugsGatePassed = {};
+            var __gateV = null, __gateWidget = null, __captchaOk = false, __captchaLoading = false;
+
+            function gateEl(id) { return document.getElementById(id); }
+            function gateChecked() {
+                var cbs = document.querySelectorAll(".ugs-gate-cb");
+                for (var i = 0; i < cbs.length; i++) { if (!cbs[i].checked) { return false; } }
+                return true;
+            }
+            function gateRefresh() {
+                var ok = gateEl("ugsGateOk");
+                var step2 = gateEl("ugsCaptchaStep").style.display === "block";
+                ok.textContent = step2 ? "Start the game" : "I confirm";
+                ok.disabled = step2 ? !__captchaOk : !gateChecked();
+            }
+            function gateClose() {
+                gateEl("ugsGate").classList.remove("open");
+                __gateV = null;
+            }
+            function gateOpen(v) {
+                __gateV = v; __captchaOk = false;
+                var cbs = document.querySelectorAll(".ugs-gate-cb");
+                for (var i = 0; i < cbs.length; i++) { cbs[i].checked = false; cbs[i].disabled = false; }
+                gateEl("ugsCaptchaStep").style.display = "none";
+                gateEl("ugsCaptchaMsg").textContent = "";
+                if (window.grecaptcha && __gateWidget !== null) { try { grecaptcha.reset(__gateWidget); } catch (e) {} }
+                gateEl("ugsGate").classList.add("open");
+                gateRefresh();
+            }
+            function gateRenderCaptcha() {
+                var msg = gateEl("ugsCaptchaMsg");
+                if (__gateWidget !== null) { try { grecaptcha.reset(__gateWidget); } catch (e) {} return; }
+                try {
+                    __gateWidget = grecaptcha.render("ugsCaptchaBox", {
+                        sitekey: window.UGS_RECAPTCHA_SITEKEY,
+                        theme: "dark",
+                        callback: function () { __captchaOk = true; msg.textContent = ""; gateRefresh(); },
+                        "expired-callback": function () { __captchaOk = false; gateRefresh(); },
+                        "error-callback": function () { __captchaOk = false; msg.textContent = "The captcha hit an error. Reload and try again."; gateRefresh(); }
+                    });
+                } catch (e) { msg.textContent = "The captcha could not start. Reload and try again."; }
+            }
+            window.__ugsCaptchaReady = function () { __captchaLoading = false; gateRenderCaptcha(); };
+            function gateLoadCaptcha() {
+                var msg = gateEl("ugsCaptchaMsg");
+                if (window.grecaptcha && grecaptcha.render) { gateRenderCaptcha(); return; }
+                if (__captchaLoading) { return; }
+                __captchaLoading = true;
+                msg.textContent = "Loading captcha...";
+                var s = document.createElement("script");
+                s.src = "https://www.google.com/recaptcha/api.js?onload=__ugsCaptchaReady&render=explicit";
+                s.async = true;
+                s.onload = function () { msg.textContent = ""; };
+                s.onerror = function () {
+                    __captchaLoading = false;
+                    msg.textContent = "Couldn't load the captcha (it may be blocked on this network), so the original build can't start. Pick another build instead.";
+                };
+                document.head.appendChild(s);
+            }
+            (function () {
+                var cbs = document.querySelectorAll(".ugs-gate-cb");
+                for (var i = 0; i < cbs.length; i++) { cbs[i].addEventListener("change", gateRefresh); }
+                gateEl("ugsGateCancel").onclick = gateClose;
+                gateEl("ugsGateOk").onclick = function () {
+                    var step2 = gateEl("ugsCaptchaStep").style.display === "block";
+                    if (!step2) {
+                        if (!gateChecked()) { return; }
+                        for (var j = 0; j < cbs.length; j++) { cbs[j].disabled = true; }
+                        gateEl("ugsCaptchaStep").style.display = "block";
+                        gateRefresh();
+                        gateLoadCaptcha();
+                        return;
+                    }
+                    if (!__captchaOk) { return; }
+                    var v = __gateV;
+                    window.__ugsGatePassed[v.id] = true;
+                    gateClose();
+                    ugsPick(v.id);
+                };
+            })();
+
             (function () {
                 var grid = document.getElementById("ugsGrid");
                 var last = null;
@@ -517,7 +711,7 @@
                     (window.__ugsVersions || []).forEach(function (v) {
                         var b = document.createElement("button");
                         b.type = "button";
-                        b.className = "ugs-btn" + (v.id === last ? " cur" : "");
+                        b.className = "ugs-btn" + (v.id === last ? " cur" : "") + (v.gated ? " warn" : "");
                         b.innerHTML = "<b>" + v.label + "</b><span>" + v.note + "</span>";
                         b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); ugsPick(v.id); };
                         grid.appendChild(b);
