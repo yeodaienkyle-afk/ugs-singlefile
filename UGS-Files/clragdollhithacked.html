@@ -51,14 +51,14 @@
     <script>
       // Hacked: write a save with everything unlocked before the game starts.
       try {
-        var old = {};
-        try { old = JSON.parse(localStorage.getItem("_data") || "{}") || {}; } catch (e) {}
-        var all = []; for (var i = 0; i < 100; i++) { all.push(i); }
-        old.Skulls = 99999;
-        old.BoughtWepons = all;
-        old.BoughtSkins = all;
-        if (!old.Level) { old.Level = 1; }
-        localStorage.setItem("_data", JSON.stringify(old));
+        var weapons = []; for (var i = 0; i < 100; i++) { weapons.push(i); }
+        var skins = []; for (var j = 0; j < 17; j++) { skins.push(j); }
+        localStorage.setItem("_data", JSON.stringify({
+          Level: 0,
+          Skulls: 99999,
+          BoughtWepons: weapons,
+          BoughtSkins: skins
+        }));
       } catch (e) {}
     </script>
     <script>
