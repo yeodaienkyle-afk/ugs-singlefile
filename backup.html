@@ -424,7 +424,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             script.onerror = function () {
                 script.onerror = null;
-                console.warn("Primary fallback failed, trying bubbls mirror.");
+                console.warn("Primary fallback failed, trying fallback mirror.");
                 script.src =
                     "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/fallback.js?t=" + Date.now();
             };
