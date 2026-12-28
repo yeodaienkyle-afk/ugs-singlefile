@@ -84,12 +84,13 @@
         var logBox;
         function logErr(m) {
           try {
-            if (!logBox) { logBox = document.createElement("div"); logBox.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;max-height:30%;overflow:auto;background:rgba(0,0,0,.75);color:#f88;font:11px monospace;padding:4px;z-index:99999;pointer-events:none;white-space:pre-wrap"; document.body.appendChild(logBox); }
+            if (!logBox) { logBox = document.createElement("div"); logBox.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;max-height:30%;overflow:auto;background:rgba(0,0,0,.75);color:#f88;font:11px monospace;padding:4px;z-index:99999;pointer-events:none;white-space:pre-wrap;display:none"; document.body.appendChild(logBox); }
             logBox.textContent += m + "\n";
           } catch (e) {}
         }
         var _cl = console.log;
         console.log = function () { try { var m = Array.prototype.slice.call(arguments).join(" "); if (/^(SDK|Purchase|Consume|Game inited|Active overlays)/.test(m)) logErr(m.slice(0, 120)); } catch (e) {} return _cl.apply(console, arguments); };
+        document.addEventListener("keydown", function (e) { if (e.key === "`" && logBox) { logBox.style.display = logBox.style.display === "none" ? "block" : "none"; } });
         window.addEventListener("error", function (e) { logErr("error: " + e.message); });
         window.addEventListener("unhandledrejection", function (e) { logErr("promise: " + (e.reason && e.reason.message || e.reason)); });
         function run() {
