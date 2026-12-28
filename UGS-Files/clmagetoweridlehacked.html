@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+
+<!-- Ultimate Game Stash file--> 
+<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+
+
+
+<html lang="en">
+  <base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/UGS-Assets@main/tower-idle/">
+  <head>
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<title>Home</title>
+
+  
+    <meta charset="utf-8" />
+    "
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Mage Tower Idle Defense (hacked)" />
+    <meta name="game-version" content="48f762ca" />
+    
+    <script>
+      // HACKED VERSION: separate save slot with maxed level, souls, gems, scrolls, runes and permanent stat upgrades.
+      (function () {
+        try {
+          var K = "SDK_DATA_local", H = "SDK_DATA_local_hacked", V = "mt_hacked_v1";
+          var P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem;
+          P.getItem = function (k) { return g.call(this, (this === window.localStorage && k === K) ? H : k); };
+          P.setItem = function (k, v) { return st.call(this, (this === window.localStorage && k === K) ? H : k, v); };
+          P.removeItem = function (k) { return rm.call(this, (this === window.localStorage && k === K) ? H : k); };
+          if (g.call(localStorage, V) !== "1") {
+            var cur = {};
+            try { cur = JSON.parse(g.call(localStorage, H) || "{}") || {}; } catch (e) {}
+            if (!cur.data) cur.data = {};
+            cur.data.MageTowerSaveData = "eyJzTCI6IkVOIiwic00iOjAuMywic1MiOjAuNSwicFUiOmZhbHNlLCJjTSI6Ilt7XCJJZFwiOlwiZ29sZFwiLFwiVHlwZVwiOlwiQ3VycmVuY3lcIixcIkJhbGFuY2VcIjo5OTk5OTk5OTl9LHtcIklkXCI6XCJzb3Vsc1wiLFwiVHlwZVwiOlwiQ3VycmVuY3lcIixcIkJhbGFuY2VcIjo5OTk5OTk5OTl9LHtcIklkXCI6XCJ4cFwiLFwiVHlwZVwiOlwiRXhwZXJpZW5jZVwiLFwiQmFsYW5jZVwiOjB9LHtcIklkXCI6XCJnZW1zXCIsXCJUeXBlXCI6XCJDdXJyZW5jeVwiLFwiQmFsYW5jZVwiOjk5OTk5OTk5OX0se1wiSWRcIjpcImxldmVsXCIsXCJUeXBlXCI6XCJFeHBlcmllbmNlXCIsXCJCYWxhbmNlXCI6MTAwfSx7XCJJZFwiOlwic2tpbGxQb2ludHNcIixcIlR5cGVcIjpcIkV4cGVyaWVuY2VcIixcIkJhbGFuY2VcIjo5OTk5OTl9LHtcIklkXCI6XCJtaW5pbmdcIixcIlR5cGVcIjpcIkN1cnJlbmN5XCIsXCJCYWxhbmNlXCI6OTk5fSx7XCJJZFwiOlwiZXZlbnRcIixcIlR5cGVcIjpcIkN1cnJlbmN5XCIsXCJCYWxhbmNlXCI6OTk5OTk5fV0iLCJsUiI6MCwiaFciOjAsImhXcyI6WzAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMF0sInNNVSI6W3siU3RhdElkIjowLCJMZXZlbCI6NTAwMH0seyJTdGF0SWQiOjEsIkxldmVsIjoxMDB9LHsiU3RhdElkIjoyLCJMZXZlbCI6ODB9LHsiU3RhdElkIjozLCJMZXZlbCI6MTUwfSx7IlN0YXRJZCI6NCwiTGV2ZWwiOjgwfSx7IlN0YXRJZCI6NSwiTGV2ZWwiOjIwMH0seyJTdGF0SWQiOjYsIkxldmVsIjoxMDB9LHsiU3RhdElkIjo3LCJMZXZlbCI6N30seyJTdGF0SWQiOjgsIkxldmVsIjo4NX0seyJTdGF0SWQiOjksIkxldmVsIjoxMDB9LHsiU3RhdElkIjoxMCwiTGV2ZWwiOjg1fSx7IlN0YXRJZCI6MTEsIkxldmVsIjo3fSx7IlN0YXRJZCI6MTIsIkxldmVsIjoxMDB9LHsiU3RhdElkIjoxMywiTGV2ZWwiOjEyMH0seyJTdGF0SWQiOjE0LCJMZXZlbCI6NTAwMH0seyJTdGF0SWQiOjE1LCJMZXZlbCI6NTAwMH0seyJTdGF0SWQiOjE2LCJMZXZlbCI6MTAwfSx7IlN0YXRJZCI6MTcsIkxldmVsIjo1MDB9LHsiU3RhdElkIjoxOCwiTGV2ZWwiOjk5fSx7IlN0YXRJZCI6MTksIkxldmVsIjo4MH0seyJTdGF0SWQiOjIwLCJMZXZlbCI6ODB9LHsiU3RhdElkIjoyMSwiTGV2ZWwiOjQwfSx7IlN0YXRJZCI6MjIsIkxldmVsIjo0fSx7IlN0YXRJZCI6MjMsIkxldmVsIjo5MH0seyJTdGF0SWQiOjI0LCJMZXZlbCI6MjAwfSx7IlN0YXRJZCI6MjUsIkxldmVsIjoxNTB9LHsiU3RhdElkIjoyNiwiTGV2ZWwiOjE1MH0seyJTdGF0SWQiOjI3LCJMZXZlbCI6MTUwfSx7IlN0YXRJZCI6MjgsIkxldmVsIjoxNTB9LHsiU3RhdElkIjoyOSwiTGV2ZWwiOjEwMH0seyJTdGF0SWQiOjMwLCJMZXZlbCI6MTAwfSx7IlN0YXRJZCI6MzEsIkxldmVsIjoxMDB9LHsiU3RhdElkIjozMiwiTGV2ZWwiOjEwMH0seyJTdGF0SWQiOjMzLCJMZXZlbCI6MTAwfSx7IlN0YXRJZCI6MzQsIkxldmVsIjo2MH0seyJTdGF0SWQiOjQwLCJMZXZlbCI6MTV9XSwidUwiOlsic2tpbGxfZmlyZXNsYXNoIiwic2tpbGxfZnJvc3RvcmIiLCJza2lsbF9nb2xkYm9vc3QiLCJza2lsbF9yZWdlbmJvb3N0Iiwic2tpbGxfc2hpZWxkIiwic2tpbGxfc291bGJvb3N0Iiwic2tpbGxfc3RvbmVhb2UiLCJza2lsbF9hdHRhY2tzcGVlZGJvb3N0Iiwic3RhdF9kYW1hZ2VwZXJtZXRlciIsInN0YXRfbXVsdGlzaG90dGFyZ2V0cyIsInN0YXRfcmFwaWRmaXJlY2hhbmNlIiwic3RhdF9yYXBpZGZpcmVkdXJhdGlvbiIsInN0YXRfYm91bmNlc2hvdGNoYW5jZSIsInN0YXRfYm91bmNlc2hvdHRhcmdldHMiLCJzdGF0X3N1cGVyY3JpdGNoYW5jZSIsInN0YXRfc3VwZXJjcml0ZmFjdG9yIiwic3RhdF9yYW5nZSIsInN0YXRfbXVsdGlzaG90Y2hhbmNlIiwic3RhdF9kZWZlbnNlcGVyY2VudCIsInN0YXRfZGVmZW5zZWFic29sdXRlIiwic3RhdF90aG9ybmRhbWFnZSIsInN0YXRfbGlmZXN0ZWFsIiwic3RhdF9rbm9ja2JhY2tjaGFuY2UiLCJzdGF0X2tub2NrYmFja2ZvcmNlIiwic3RhdF9taW5pb25udW1iZXIiLCJzdGF0X21pbmlvbmF0dGFja3NwZWVkIiwic3RhdF9taW5pb25kYW1hZ2UiLCJzdGF0X2dvbGRib251cyIsInN0YXRfZ29sZHdhdmUiLCJzdGF0X3NvdWxraWxsYm9udXMiLCJzdGF0X3NvdWx3YXZlIiwic3RhdF9pbnRlcmVzdHdhdmUiLCJzdGF0X3N0YXJ0aW5nZ29sZCIsInN0YXRfYXR0YWNrZGlzY291bnQiLCJzdGF0X2RlZmVuc2VkaXNjb3VudCIsInN0YXRfdXRpbGl0eWRpc2NvdW50Iiwic3RhdF9ib3VuY2VzaG90cmFuZ2UiLCJzdGF0X21heGludGVyZXN0Il0sInRTIjpbIm1haW5tZW51X3N0YXJ0IiwibWFpbm1lbnVfYXR0YWNrc3BlZWQiLCJza2lsbF91c2UiLCJnYW1lcGxheV9sb3doZWFsdGgiLCJnYW1lZW5kXzEiLCJtYWlubWVudV91cGdyYWRlcyIsIm1haW5tZW51X3J1bmVzIiwicnVuZV9lcXVpcCIsImdhbWVfYm9zcyIsImdhbWVlbmRfMiIsImdhbWVlbmRfZmlyc3R3YXZlIiwibWFpbm1lbnVfc2tpbGxwb2ludHMiLCJnYW1lZW5kXzMiLCJtYWlubWVudV93b3JsZF8xIiwiZ2FtZWVuZF80IiwibWFpbm1lbnVfcXVlc3RzIiwiZmluaXNoZWQiLCJtYWlubWVudV9taW5pbmciLCJtaW5lX2VudHJ5Il0sImVTIjoiZGVmYXVsdCIsInVTIjpbImRlZmF1bHQiXSwic1ciOjAsInVSIjpbeyJSdW5lVW5sb2NrSWQiOiJydW5lX2F0dGFja3NwZWVkIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfZGFtYWdlIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfZ29sZGJvbnVzIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfZGVmZW5zZWFic29sdXRlIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfd2F2ZXNraXAiLCJBbW91bnQiOjUwMDB9LHsiUnVuZVVubG9ja0lkIjoicnVuZV9zbG93ZW5lbWllcyIsIkFtb3VudCI6NTAwMH0seyJSdW5lVW5sb2NrSWQiOiJydW5lX2hlYWx0aHJlZ2VuIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfZGVmZW5zZXBlcmNlbnQiLCJBbW91bnQiOjUwMDB9LHsiUnVuZVVubG9ja0lkIjoicnVuZV9oZWFsdGgiLCJBbW91bnQiOjUwMDB9LHsiUnVuZVVubG9ja0lkIjoicnVuZV9jcml0aWNhbGNoYW5jZSIsIkFtb3VudCI6NTAwMH0seyJSdW5lVW5sb2NrSWQiOiJydW5lX3NwZWxsY29vbGRvd24iLCJBbW91bnQiOjUwMDB9LHsiUnVuZVVubG9ja0lkIjoicnVuZV9yYW5nZSIsIkFtb3VudCI6NTAwMH0seyJSdW5lVW5sb2NrSWQiOiJydW5lX3NvdWxib251cyIsIkFtb3VudCI6NTAwMH0seyJSdW5lVW5sb2NrSWQiOiJydW5lX2VuZW15YmFsYW5jZSIsIkFtb3VudCI6NTAwMH0seyJSdW5lVW5sb2NrSWQiOiJydW5lX2Rpc2FibGVrbm9ja2JhY2siLCJBbW91bnQiOjUwMDB9LHsiUnVuZVVubG9ja0lkIjoicnVuZV9jcml0aWNhbHNvdWxzIiwiQW1vdW50Ijo1MDAwfSx7IlJ1bmVVbmxvY2tJZCI6InJ1bmVfd2F2ZXBhdXNlc3BlZWR1cCIsIkFtb3VudCI6NTAwMH1dLCJlUiI6WyJydW5lX2F0dGFja3NwZWVkIiwicnVuZV9kYW1hZ2UiLCJydW5lX2dvbGRib251cyIsInJ1bmVfZGVmZW5zZWFic29sdXRlIiwicnVuZV93YXZlc2tpcCIsInJ1bmVfc2xvd2VuZW1pZXMiLCJydW5lX2hlYWx0aHJlZ2VuIiwicnVuZV9kZWZlbnNlcGVyY2VudCIsInJ1bmVfaGVhbHRoIiwicnVuZV9jcml0aWNhbGNoYW5jZSIsInJ1bmVfc3BlbGxjb29sZG93biIsInJ1bmVfcmFuZ2UiLCJydW5lX3NvdWxib251cyIsInJ1bmVfZW5lbXliYWxhbmNlIiwicnVuZV9kaXNhYmxla25vY2tiYWNrIiwicnVuZV9jcml0aWNhbHNvdWxzIiwicnVuZV93YXZlcGF1c2VzcGVlZHVwIixudWxsLG51bGwsbnVsbF0sInVSUyI6MjAsImxEUiI6MCwiZFJJIjowLCJhY2giOlt7IlR5cGUiOjEsIkFtb3VudCI6MSwiTnJSZXdhcmRzQ29sbGVjdGVkIjowfV0sImRRIjpbeyJUeXBlIjozLCJBbW91bnQiOjAsIk5yUmV3YXJkc0NvbGxlY3RlZCI6MH0seyJUeXBlIjo1LCJBbW91bnQiOjAsIk5yUmV3YXJkc0NvbGxlY3RlZCI6MH0seyJUeXBlIjoxMCwiQW1vdW50IjowLCJOclJld2FyZHNDb2xsZWN0ZWQiOjB9LHsiVHlwZSI6MTMsIkFtb3VudCI6MCwiTnJSZXdhcmRzQ29sbGVjdGVkIjowfV0sImxEUSI6NjM5MzQwNTUyOTA2MjEwMDAwLCJxUkMiOjAsImxGRyI6MCwibEZQIjowLCJmR0NUIjoxLCJnVFMiOjEuMCwibE5DIjoiIiwiY1BDIjpbXSwiZEJDIjpbXSwibUwiOm51bGwsImxNUiI6MCwibVNBUiI6MCwibFBHIjowLCJtUFUiOjAsIm1NRCI6MSwibUNUIjpmYWxzZSwibVZXIjowLCJlU0QiOltdLCJtUVMiOltdLCJzb05UIjowLCJzb0lkeCI6MH0=";
+            st.call(localStorage, H, JSON.stringify(cur));
+            st.call(localStorage, V, "1");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      // Offline shop: product list is built in, purchases are saved in localStorage, no Xsolla / ad requests.
+      (function () {
+        window.__mtItems = {"has_more":false,"items":[{"item_id":1192184,"sku":"2x_xp_boost","type":"virtual_good","name":"XP BOOST","description":"2x XP","image_url":null,"price":{"amount":"2.99","amount_without_discount":"2.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1192185,"sku":"x5_speed_up","type":"virtual_good","name":"HYPER SPEED","description":"x5 Speedup","image_url":null,"price":{"amount":"12.99","amount_without_discount":"12.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1192186,"sku":"2x_souls","type":"virtual_good","name":"STARTER PACK","description":"2x Souls + 200 gems","image_url":null,"price":{"amount":"7.99","amount_without_discount":"7.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1192187,"sku":"3x_souls","type":"virtual_good","name":"EPIC PACK","description":"3x Souls + 750 gems","image_url":null,"price":{"amount":"24.99","amount_without_discount":"24.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1192188,"sku":"5min_pickaxes","type":"virtual_good","name":"MINE SPEEDUP","description":"Reduces time for pickaxes to 5 miniutes","image_url":null,"price":{"amount":"3.99","amount_without_discount":"3.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1200677,"sku":"skip_video_ads","type":"virtual_good","name":"REMOVE ADS","description":"Skip all video ads instantly, removes interstitials","image_url":null,"price":{"amount":"10.99","amount_without_discount":"10.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1202159,"sku":"gems_1_bundle","type":"bundle","name":"STACK OF GEMS","bundle_type":"virtual_currency_package","description":"100 gems","image_url":null,"price":{"amount":"2.99","amount_without_discount":"2.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"gems_1","value":"Gems 1"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1202158,"sku":"gems_1","type":"virtual_currency","name":"STACK OF GEMS","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":100,"limits":null}],"vp_rewards":[]},{"item_id":1202179,"sku":"gems_2_bundle","type":"bundle","name":"POUCH OF GEMS","bundle_type":"virtual_currency_package","description":"230 gems","image_url":null,"price":{"amount":"5.99","amount_without_discount":"5.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"gems_2","value":"gems 2"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1202161,"sku":"gems_2","type":"virtual_currency","name":"POUCH OF GEMS","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":230,"limits":null}],"vp_rewards":[]},{"item_id":1202180,"sku":"gems_3_bundle","type":"bundle","name":"SACK OF GEMS","bundle_type":"virtual_currency_package","description":"525 gems","image_url":null,"price":{"amount":"11.99","amount_without_discount":"11.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"gems_3","value":"gems 3"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1202162,"sku":"gems_3","type":"virtual_currency","name":"SACK OF GEMS","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":525,"limits":null}],"vp_rewards":[]},{"item_id":1202181,"sku":"gems_4_bundle","type":"bundle","name":"CHEST OF GEMS","bundle_type":"virtual_currency_package","description":"1500 gems","image_url":null,"price":{"amount":"29.99","amount_without_discount":"29.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"gems_4","value":"gems 4"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1202163,"sku":"gems_4","type":"virtual_currency","name":"CHEST OF GEMS","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":1500,"limits":null}],"vp_rewards":[]},{"item_id":1202182,"sku":"gems_5_bundle","type":"bundle","name":"HOARD OF GEMS","bundle_type":"virtual_currency_package","description":"3600 gems","image_url":null,"price":{"amount":"59.99","amount_without_discount":"59.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"gems_5","value":"gems 5"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1202164,"sku":"gems_5","type":"virtual_currency","name":"HOARD OF GEMS","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":3600,"limits":null}],"vp_rewards":[]},{"item_id":1222464,"sku":"event_c_1","type":"virtual_good","name":"EVENT BOOST","description":"EVENT BOOST","image_url":null,"price":{"amount":"4.99","amount_without_discount":"4.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"non_consumable","vp_rewards":[],"inventory_options":{"consumable":null,"expiration_period":null}},{"item_id":1256547,"sku":"welcome_pack_bundle","type":"bundle","name":"WELCOME PACK","bundle_type":"virtual_currency_package","description":"WELCOME PACK","image_url":null,"price":{"amount":"1.99","amount_without_discount":"1.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"welcome_pack","value":"welcome_pack"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1256546,"sku":"welcome_pack","type":"virtual_currency","name":"WELCOME PACK","description":null,"image_url":null,"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":75,"limits":null}],"vp_rewards":[]},{"item_id":1301323,"sku":"event_e_1","type":"virtual_good","name":"EVENT BOOST","description":"Doubles event currency (easter)","image_url":null,"price":{"amount":"4.99","amount_without_discount":"4.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"consumable","vp_rewards":[],"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null}},{"item_id":1604695,"sku":"labs_pack","type":"virtual_good","name":"Labs Pack","description":null,"image_url":null,"price":{"amount":"9.99","amount_without_discount":"9.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":{"per_user":{"total":1,"available":1,"recurrent_schedule":null},"per_item":null},"periods":[],"attributes":[{"external_id":"item_type","name":"Item Type","values":[{"external_id":"durable","value":"durable"}]}],"is_free":false,"groups":[],"virtual_item_type":"consumable","vp_rewards":[],"inventory_options":{"consumable":{"usages_count":1},"expiration_period":null}},{"item_id":1659605,"sku":"golden_pack_bundle","type":"bundle","name":"Golden Pack","bundle_type":"virtual_currency_package","description":"Golden Pack","image_url":null,"price":{"amount":"2.99","amount_without_discount":"2.99","currency":"USD"},"virtual_prices":[],"can_be_bought":true,"promotions":[],"limits":null,"periods":[],"attributes":[{"external_id":"map_as_sku","name":"Map As SKU","values":[{"external_id":"golden_pack","value":"golden_pack"}]}],"is_free":false,"groups":[{"external_id":"coins_bundles","name":"coinbundles"}],"content":[{"item_id":1659601,"sku":"golden_pack","type":"virtual_currency","name":"Golden Pack","description":"Golden Pack","image_url":"","inventory_options":{"consumable":{"usages_count":1},"expiration_period":null},"quantity":300,"limits":null}],"vp_rewards":[]}]};
+        window.__mtItems.items.push({ item_id: 9000001, sku: "mega_pack", type: "virtual_good", name: "MEGA PACK", description: "Souls packs + tons of gems", image_url: null, price: { amount: "0.99", amount_without_discount: "0.99", currency: "USD" }, virtual_prices: [], can_be_bought: true, promotions: [], limits: null, periods: [], attributes: [{ external_id: "item_type", name: "Item Type", values: [{ external_id: "durable", value: "durable" }] }], is_free: false, groups: [], virtual_item_type: "consumable", vp_rewards: [], inventory_options: { consumable: { usages_count: 1 }, expiration_period: null } });
+        window.__mtGrants = function (sku) {
+          if (sku !== "mega_pack") return [sku];
+          var g = ["2x_souls", "3x_souls", "x5_speed_up", "2x_xp_boost", "5min_pickaxes", "skip_video_ads"];
+          for (var i = 0; i < 40; i++) g.push("gems_5");
+          return g;
+        };
+        var KEY = "mt_inventory_v1";
+        function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+        function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+        function offerOf(it) {
+          var a = (it.attributes || []).filter(function (x) { return x.external_id === "map_as_sku"; });
+          return a.length && a[0].values.length ? a[0].values[0].external_id : it.sku;
+        }
+        function describe(offer) {
+          var its = window.__mtItems.items;
+          for (var i = 0; i < its.length; i++) {
+            var it = its[i];
+            if (offerOf(it) !== offer && it.sku !== offer) continue;
+            if (it.type === "bundle") {
+              var c = (it.content || []).filter(function (x) { return x.sku === offer; })[0] || (it.content || [])[0] || {};
+              return { item_id: c.item_id || it.item_id, sku: c.sku || offer, type: "virtual_currency", qty: c.quantity || 1 };
+            }
+            return { item_id: it.item_id, sku: it.sku, type: it.type, virtual_item_type: it.virtual_item_type, qty: 1 };
+          }
+          return { item_id: 0, sku: offer, type: "virtual_good", virtual_item_type: "non_consumable", qty: 1 };
+        }
+        window.__mtBuy = function (offer) {
+          var d = describe(offer), inv = load(), cur = inv[d.sku] || { item_id: d.item_id, sku: d.sku, type: d.type, virtual_item_type: d.virtual_item_type, quantity: 0 };
+          cur.quantity = d.virtual_item_type === "non_consumable" ? 1 : cur.quantity + d.qty;
+          inv[d.sku] = cur; save(inv);
+        };
+        window.__mtInv = function () {
+          var inv = load();
+          return { items: Object.keys(inv).map(function (k) { return inv[k]; }) };
+        };
+        window.__mtConsume = function (sku, n) {
+          var inv = load();
+          if (inv[sku]) { inv[sku].quantity -= (n || 1); if (inv[sku].quantity <= 0) delete inv[sku]; save(inv); }
+          return {};
+        };
+      })();
+    </script>
+    <script>
+      // Purchases and rewarded ads grant their reward right away (after a short delay).
+      (function () {
+        var patches = [
+          [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { setTimeout(function () { window.__mtGrants(e).forEach(function (k_, i_) { setTimeout(function () { window.__mtBuy(k_); L().then(function (m_) { w(m_); O(k_, !0, i_ ? t + \"_\" + i_ : t, (m_.get(k_) || {}).quantity || 1); }); }, i_ * 150); }); }, 300); return; if (!s) return; if (!p.current) return; if (S.current)"],
+          [/s &&\s*f &&\s*\(console\.log\("SDK\.Xsolla: fetching virtual items\.\.\."\)/, "(console.log(\"SDK.Xsolla: fetching virtual items...\")"],
+          [/T\.current\s*\.getVirtualItems\(\)/, "Promise.resolve(window.__mtItems)"],
+          [/T\.current\s*\.getInventory\(\(\) => _\(\{ shouldLogin: !1 \}\)\)/, "Promise.resolve(window.__mtInv())"],
+          [/T\.current\s*\.consumeItem\(\(\) => _\(\{ shouldLogin: !1 \}\), e, n\)/, "Promise.resolve(window.__mtConsume(e, n))"],
+          [/"https:\/\/cdn\.xsolla\.net\/payments-bucket-prod\/embed\/1\.5\.1\/widget\.min\.js"/, "\"data:text/javascript,\""],
+          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => setTimeout(function () { cb_.adStarted(); setTimeout(function () { cb_.adFinished(); }, 300); }, 300))(n, {"]
+        ];
+        var logBox;
+        function logErr(m) {
+          try {
+            if (!logBox) { logBox = document.createElement("div"); logBox.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;max-height:30%;overflow:auto;background:rgba(0,0,0,.75);color:#f88;font:11px monospace;padding:4px;z-index:99999;pointer-events:none;white-space:pre-wrap;display:none"; document.body.appendChild(logBox); }
+            logBox.textContent += m + "\n";
+          } catch (e) {}
+        }
+        var _cl = console.log;
+        console.log = function () { try { var m = Array.prototype.slice.call(arguments).join(" "); if (/^(SDK|Purchase|Consume|Game inited|Active overlays)/.test(m)) logErr(m.slice(0, 120)); } catch (e) {} return _cl.apply(console, arguments); };
+        document.addEventListener("keydown", function (e) { if (e.key === "`" && logBox) { logBox.style.display = logBox.style.display === "none" ? "block" : "none"; } });
+        window.addEventListener("error", function (e) { logErr("error: " + e.message); });
+        window.addEventListener("unhandledrejection", function (e) { logErr("promise: " + (e.reason && e.reason.message || e.reason)); });
+        function run() {
+          fetch("./static/js/main.a1d9a5b9.js").then(function (r) { return r.text(); }).then(function (code) {
+            patches.forEach(function (p) {
+              if (p[0].test(code)) { code = code.replace(p[0], function () { return p[1]; }); }
+              else { console.warn("patch not applied", p[0]); }
+            });
+            var sc = document.createElement("script");
+            sc.src = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+            document.body.appendChild(sc);
+          });
+        }
+        if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", run); } else { run(); }
+      })();
+    </script>
+    <link href="./static/css/main.2494f96b.css" rel="stylesheet" />
+    <script>
+      const config = {
+  "buildName": "magetower",
+  "name": "Mage Tower Idle Defense",
+  "version": "1.0.48f762ca",
+  "platform": "crazygames",
+  "unityGameConfig": {
+    "loaderScriptUrl": "./assets/MageTower.48f762ca.loader.js",
+    "dataUrl": "./assets/MageTower.48f762ca.data.br",
+    "frameworkUrl": "./assets/MageTower.48f762ca.framework.js",
+    "codeUrl": "./assets/MageTower.48f762ca.wasm.br",
+    "streamingAssetsUrl": "StreamingAssets",
+    "flags": [
+      "no_sidepanel"
+    ]
+  },
+  "gaConfig": {
+    "gameKey": "36fe0172a4f84cf4b6ee0588120c66dc",
+    "secretKey": "7124ef5c99d5386dfa328f5ffb21cdceaa4fe101"
+  },
+  "videoConfig": [
+    { "placementId": "level_up_x3", "type": "rewarded"},
+    { "placementId": "iap_free_gem", "type": "rewarded"},
+    { "placementId": "game_end_souls", "type": "rewarded"},
+    { "placementId": "quest_refresh", "type": "rewarded"},
+    { "placementId": "game_start_click", "type": "interstitial"},
+    { "placementId": "main_menu_chest", "type": "rewarded"},
+    { "placementId": "gameplay_chest", "type": "rewarded"},
+    { "placementId": "boss_reroll", "type": "rewarded"},
+    { "placementId": "mining_pick", "type": "rewarded"},
+    { "placementId": "market_free_slot", "type": "rewarded"},
+    { "placementId": "event_free", "type": "rewarded"}
+  ],
+  "xsolla": {
+    "projectId": "295569",
+    "sandbox": false
+  }
+}
+window.gameConfig = config;
+    </script>
+  </head>
+  <body style="background-color: #000">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

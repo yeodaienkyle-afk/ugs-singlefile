@@ -1662,6 +1662,7 @@ let files = [
   "clmadstick",
   "clmadstuntcars2",
   "clmagetoweridle",
+  "clmagetoweridlehacked",
   "clmagictiles3",
   "clmagictiles3uwp",
   "clmagicwand",
@@ -3588,6 +3589,7 @@ const lower = file.toLowerCase();
         btn.type = "button";
         btn.value = MAINTENANCE_GAMES.has(file) ? file + " (maintenance)" : file;
         if (file === "clragdollhithacked") btn.value = "clragdollhit (hacked)";
+        if (file === "clmagetoweridlehacked") btn.value = "clmagetoweridle (hacked)";
         if (file === "ragdollarchershacked") btn.value = "clragdollarchers (hacked)";
         if (file === "cldokidokitankclub" || file === "cldokisinvadepoland" || file === "cldokidokibecauseilikepinkandblue" || file === "cldokidokialifewithyou" || file === "cldokidokiddlchtshitpost" || file === "cldokisavetheliteratureclub" || file === "cldokiselfembodiment" || file === "cldokidokifinedate" || file === "cldokiworldofdreams" || file === "cldokidokisalvremake" || file === "cldokipuristmod" || file === "cldokidokiddsdr" || file === "cldokisansddlcrevived" || file === "cldokitgecomplete" || file === "cldokisaviormeta") btn.value += " (dokidokiliteratureclub)";
         btn.onclick = () => {
