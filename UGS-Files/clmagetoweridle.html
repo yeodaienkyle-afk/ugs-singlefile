@@ -22,7 +22,28 @@
     <meta name="description" content="Mage Tower Idle Defense" />
     <meta name="game-version" content="48f762ca" />
     
-    <script defer="defer" src="./static/js/main.a1d9a5b9.js"></script>
+    <script>
+      // Purchases and rewarded ads grant their reward at once, with no Xsolla or ad requests.
+      (function () {
+        var patches = [
+          [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { return O(e, !0, t, 1); if (!s) return; if (!p.current) return; if (S.current)"],
+          [/\(e, t, n\) => \{\s*var r;\s*"consumable" ===/, "(e, t, n) => { g.emit(\"onConsume\", { success: !0, offerToken: e, storeId: e, status: \"success\", transactionToken: t }); return; var r; \"consumable\" ==="],
+          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => cb_.adFinished())(n, {"]
+        ];
+        function run() {
+          fetch("./static/js/main.a1d9a5b9.js").then(function (r) { return r.text(); }).then(function (code) {
+            patches.forEach(function (p) {
+              if (p[0].test(code)) { code = code.replace(p[0], function () { return p[1]; }); }
+              else { console.warn("patch not applied", p[0]); }
+            });
+            var sc = document.createElement("script");
+            sc.src = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+            document.body.appendChild(sc);
+          });
+        }
+        if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", run); } else { run(); }
+      })();
+    </script>
     <link href="./static/css/main.2494f96b.css" rel="stylesheet" />
     <script>
       const config = {
