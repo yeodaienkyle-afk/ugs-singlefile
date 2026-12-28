@@ -28,8 +28,17 @@
         var patches = [
           [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { setTimeout(function () { O(e, !0, t, 1); }, 300); return; if (!s) return; if (!p.current) return; if (S.current)"],
           [/\(e, t, n\) => \{\s*var r;\s*"consumable" ===/, "(e, t, n) => { setTimeout(function () { g.emit(\"onConsume\", { success: !0, offerToken: e, storeId: e, status: \"success\", transactionToken: t }); }, 200); return; var r; \"consumable\" ==="],
-          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => setTimeout(function () { cb_.adFinished(); }, 400))(n, {"]
+          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => setTimeout(function () { cb_.adStarted(); setTimeout(function () { cb_.adFinished(); }, 300); }, 300))(n, {"]
         ];
+        var logBox;
+        function logErr(m) {
+          try {
+            if (!logBox) { logBox = document.createElement("div"); logBox.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;max-height:30%;overflow:auto;background:rgba(0,0,0,.75);color:#f88;font:11px monospace;padding:4px;z-index:99999;pointer-events:none;white-space:pre-wrap"; document.body.appendChild(logBox); }
+            logBox.textContent += m + "\n";
+          } catch (e) {}
+        }
+        window.addEventListener("error", function (e) { logErr("error: " + e.message); });
+        window.addEventListener("unhandledrejection", function (e) { logErr("promise: " + (e.reason && e.reason.message || e.reason)); });
         function run() {
           fetch("./static/js/main.a1d9a5b9.js").then(function (r) { return r.text(); }).then(function (code) {
             patches.forEach(function (p) {
