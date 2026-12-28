@@ -1317,12 +1317,12 @@ var UG = (function () {
 <\/script>
 
 <script>
-/* the three bars: entertainment / videos / books, all inside this one tab */
+/* the three bars: entertainment stays in this page; videos and books open in a new about:blank tab with the page running in an iframe */
 (function () {
   var SRC = ["https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/", "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile/"];
   var PAGES = { videos: "videos.html", books: "books.html" };
   var CACHE = {};
-  var here = "entertainment", bar = null, view = null, top = null, frame = null, msg = null;
+  var here = "entertainment", bar = null;
 
   function mountBar() {
     if (bar) return bar;
@@ -1343,36 +1343,6 @@ var UG = (function () {
       bs[i].className = (bs[i].getAttribute("data-p") === here) ? "on" : "";
     }
   }
-  function shell() {
-    if (view) return view;
-    view = document.createElement("div");
-    view.id = "ugs3view";
-    top = document.createElement("div");
-    top.className = "ugs3top";
-    msg = document.createElement("div");
-    msg.id = "ugs3msg";
-    frame = document.createElement("iframe");
-    frame.id = "ugs3frame";
-    frame.setAttribute("allow", "autoplay; fullscreen; encrypted-media; clipboard-write");
-    view.appendChild(top);
-    view.appendChild(msg);
-    view.appendChild(frame);
-    document.body.appendChild(view);
-    return view;
-  }
-  function show(text) {
-    if (frame) frame.style.display = "none";
-    if (msg) { msg.style.display = "block"; msg.textContent = text; }
-  }
-  function writeDoc(h) {
-    var d = null;
-    try { d = frame.contentDocument || frame.contentWindow.document; } catch (e) {}
-    if (!d) { show("this browser will not let the page load in here"); return; }
-    try {
-      d.open(); d.write(h); d.close();
-      frame.style.display = "block"; msg.style.display = "none";
-    } catch (e2) { show("could not open " + here); }
-  }
   function looksRight(h, page) {
     h = String(h);
     if (h.length < 4000 || h.indexOf('id="grid"') === -1) return false;
@@ -1380,36 +1350,47 @@ var UG = (function () {
     if (page === "books") return h.indexOf("<title>Books</title>") !== -1;
     return true;
   }
-  function load(page, i) {
-    if (!PAGES[page] || i >= SRC.length) { show("could not load " + page + " right now"); return; }
-    show("loading " + page + "...");
+  function shellDoc(title) {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + title + '</title>' +
+      '<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">' +
+      '<style>html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0d12}</style>' +
+      '</head><body><iframe id="ugs3blankframe" allow="autoplay; fullscreen; encrypted-media; clipboard-write"></iframe></body></html>';
+  }
+  function noticeDoc(page, text) {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + page + '</title></head><body style="background:#0b0d12;color:#e8eaed;font:15px sans-serif;padding:24px">' + text + '</body></html>';
+  }
+  function writeInto(w, h) {
+    try {
+      var f = w.document.getElementById("ugs3blankframe");
+      var d = f.contentDocument || f.contentWindow.document;
+      d.open(); d.write(h); d.close();
+    } catch (e) {}
+  }
+  function load(page, i, w) {
+    if (!PAGES[page] || i >= SRC.length) { writeInto(w, noticeDoc(page, "could not load " + page + " right now")); return; }
+    if (CACHE[page]) { writeInto(w, CACHE[page]); return; }
+    writeInto(w, noticeDoc(page, "loading " + page + "..."));
     fetch(SRC[i] + PAGES[page], { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.text();
     }).then(function (h) {
       if (!looksRight(h, page)) throw new Error("unexpected page");
       CACHE[page] = h;
-      if (here === page) writeDoc(h);
-    }).catch(function () { load(page, i + 1); });
+      if (!w.closed) writeInto(w, h);
+    }).catch(function () { if (!w.closed) load(page, i + 1, w); });
   }
   function go(page) {
-    if (page === here) return;
-    if (page === "entertainment") { back(); return; }
-    here = page;
-    document.body.className = document.body.className.replace(/\s*ugs3lib/,"") + " ugs3lib";
-    shell();
-    view.style.display = "flex";
-    if (bar.parentNode !== top) top.appendChild(bar);
-    paint();
-    if (CACHE[page]) writeDoc(CACHE[page]); else load(page, 0);
-  }
-  function back() {
-    here = "entertainment";
-    document.body.className = document.body.className.replace(/\s*ugs3lib/,"");
-    if (view) view.style.display = "none";
-    var home = document.getElementById("ugs3mount") || document.body;
-    if (bar && bar.parentNode !== home) home.appendChild(bar);
-    paint();
+    if (page === "entertainment") { here = "entertainment"; paint(); return; }
+    if (!PAGES[page]) return;
+    var w = null;
+    try { w = window.open("about:blank", "_blank"); } catch (e) {}
+    if (!w) { alert("allow popups for this page so " + page + " can open in a new tab"); return; }
+    try {
+      w.document.open();
+      w.document.write(shellDoc(page === "videos" ? "Videos" : (page === "books" ? "Books" : page)));
+      w.document.close();
+    } catch (e) {}
+    load(page, 0, w);
   }
   window.ugs3go = go;
   paint();
