@@ -74,6 +74,7 @@
       (function () {
         var patches = [
           [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { setTimeout(function () { window.__mtGrants(e).forEach(function (k_, i_) { setTimeout(function () { window.__mtBuy(k_); L().then(function (m_) { w(m_); O(k_, !0, i_ ? t + \"_\" + i_ : t, (m_.get(k_) || {}).quantity || 1); }); }, i_ * 150); }); }, 300); return; if (!s) return; if (!p.current) return; if (S.current)"],
+          [/s &&\s*f &&\s*\(console\.log\("SDK\.Xsolla: fetching virtual items\.\.\."\)/, "(console.log(\"SDK.Xsolla: fetching virtual items...\")"],
           [/T\.current\s*\.getVirtualItems\(\)/, "Promise.resolve(window.__mtItems)"],
           [/T\.current\s*\.getInventory\(\(\) => _\(\{ shouldLogin: !1 \}\)\)/, "Promise.resolve(window.__mtInv())"],
           [/T\.current\s*\.consumeItem\(\(\) => _\(\{ shouldLogin: !1 \}\), e, n\)/, "Promise.resolve(window.__mtConsume(e, n))"],
@@ -87,6 +88,8 @@
             logBox.textContent += m + "\n";
           } catch (e) {}
         }
+        var _cl = console.log;
+        console.log = function () { try { var m = Array.prototype.slice.call(arguments).join(" "); if (/^(SDK|Purchase|Consume|Game inited|Active overlays)/.test(m)) logErr(m.slice(0, 120)); } catch (e) {} return _cl.apply(console, arguments); };
         window.addEventListener("error", function (e) { logErr("error: " + e.message); });
         window.addEventListener("unhandledrejection", function (e) { logErr("promise: " + (e.reason && e.reason.message || e.reason)); });
         function run() {
