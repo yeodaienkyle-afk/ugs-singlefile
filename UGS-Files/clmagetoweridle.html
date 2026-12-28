@@ -23,12 +23,12 @@
     <meta name="game-version" content="48f762ca" />
     
     <script>
-      // Purchases and rewarded ads grant their reward at once, with no Xsolla or ad requests.
+      // Purchases and rewarded ads grant their reward right away (after a short delay, because replying to the game while it is still calling us freezes it), with no Xsolla or ad requests.
       (function () {
         var patches = [
-          [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { return O(e, !0, t, 1); if (!s) return; if (!p.current) return; if (S.current)"],
-          [/\(e, t, n\) => \{\s*var r;\s*"consumable" ===/, "(e, t, n) => { g.emit(\"onConsume\", { success: !0, offerToken: e, storeId: e, status: \"success\", transactionToken: t }); return; var r; \"consumable\" ==="],
-          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => cb_.adFinished())(n, {"]
+          [/\(e, t\) => \{\s*if \(!s\) return;\s*if \(!p\.current\) return;\s*if \(S\.current\)/, "(e, t) => { setTimeout(function () { O(e, !0, t, 1); }, 300); return; if (!s) return; if (!p.current) return; if (S.current)"],
+          [/\(e, t, n\) => \{\s*var r;\s*"consumable" ===/, "(e, t, n) => { setTimeout(function () { g.emit(\"onConsume\", { success: !0, offerToken: e, storeId: e, status: \"success\", transactionToken: t }); }, 200); return; var r; \"consumable\" ==="],
+          [/window\.CrazyGames\.SDK\.ad\.requestAd\(n, \{/, "((a_, cb_) => setTimeout(function () { cb_.adFinished(); }, 400))(n, {"]
         ];
         function run() {
           fetch("./static/js/main.a1d9a5b9.js").then(function (r) { return r.text(); }).then(function (code) {
