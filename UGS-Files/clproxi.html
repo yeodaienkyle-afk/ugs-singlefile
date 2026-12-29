@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home</title>
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+html{background:#111;font-family:sans-serif}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;flex-direction:column;font-family:Arial,sans-serif;box-sizing:border-box;padding:24px 0}
+h1{color:#fff}
+.flex-centered{display:flex;flex-direction:column;align-items:center}
+#intro-text{max-width:90%}
+#ugsPicker{width:min(940px,92vw);margin:0 auto}
+.largest-text{font-size:clamp(2.6rem,9vw,6rem);margin:10px;color:#fff;text-align:center;letter-spacing:.04em}
+.ugs-sub{color:#e8cfdd;font-size:15px;text-align:center;margin:8px 0 18px;font-family:Montserrat,sans-serif}
+.ugs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:16px}
+.ugs-btn{display:block;text-align:left;cursor:pointer;border:1px solid #b3599a;border-radius:10px;background:rgba(255,255,255,.06);color:#fff;padding:11px 13px;font-family:Montserrat,sans-serif;transition:background .12s linear,border-color .12s linear}
+.ugs-btn:hover{background:rgba(255,105,180,.22);border-color:#ff9ec7}
+.ugs-btn b{display:block;font-size:16px;color:#ffd0e4;letter-spacing:.5px}
+.ugs-btn span{display:block;font-size:12px;color:#cfc2c9;margin-top:4px;line-height:1.35}
+.ugs-btn.ph{cursor:default;border-style:dashed;border-color:#7a4a6b;background:rgba(255,255,255,.03)}
+.ugs-btn.ph:hover{background:rgba(255,255,255,.03);border-color:#7a4a6b}
+.ugs-btn.ph b{color:#d9b9c9}
+.ugs-hint{color:#9a8b93;font-size:12px;text-align:center;margin:0 0 14px;font-family:Montserrat,sans-serif}
+.ugs-hint code{color:#ffd0e4}
+.disclaimer{font-size:.75rem;max-width:50%;color:#fff;text-align:center}
+@media (max-width:640px){.disclaimer{max-width:86%}}
+</style>
+</head>
+<body>
+<div class="flex-centered" id="intro-text">
+  <div id="ugsPicker">
+    <h1 class="largest-text">Proxi</h1>
+    <p class="ugs-sub">Pick a proxy to launch.</p>
+    <div class="ugs-grid" id="ugsGrid"></div>
+    <p class="ugs-hint">Placeholder cards for now. Proxy links get added here later.</p>
+  </div>
+  <p class="disclaimer">Proxi is a launcher screen for the hub. The cards above are placeholders until links are added.</p>
+</div>
+<script>
+window.__ugsProxies = [
+  {id:"slot1", label:"Slot 1", note:"Placeholder. A proxy will be linked here."},
+  {id:"slot2", label:"Slot 2", note:"Placeholder. A proxy will be linked here."},
+  {id:"slot3", label:"Slot 3", note:"Placeholder. A proxy will be linked here."},
+  {id:"slot4", label:"Slot 4", note:"Placeholder. A proxy will be linked here."}
+];
+(function () {
+  var grid = document.getElementById("ugsGrid");
+  (window.__ugsProxies || []).forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ugs-btn ph";
+    b.disabled = true;
+    b.innerHTML = "<b>" + p.label + "</b><span>" + p.note + "</span>";
+    grid.appendChild(b);
+  });
+  function pick(id) {
+    var list = window.__ugsProxies || [], p = null;
+    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].id === id) { p = list[i]; } }
+    if (!p || !p.url) { return false; }
+    window.open(p.url, "_blank");
+    return true;
+  }
+  window.__ugsPick = pick;
+  var wanted = null;
+  try { wanted = new URLSearchParams(location.search).get("p"); } catch (e) {}
+  if (wanted) { pick(wanted); }
+})();
+</script>
+</body>
+</html>
