@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 <body>
 <div id="bar"><b>Linux 6.1 (32-bit)</b><span>BusyBox shell in your browser</span><button id="rb">Reboot</button><button id="fs">Fullscreen</button><span id="status">loading...</span></div>
 <div id="term"></div>
-<div id="msg">Downloading Linux (about 5 MB)...<br><small id="det"></small></div>
+<div id="msg">Downloading Linux (about 9 MB)...<br><small id="det"></small></div>
 <script>
 (function () {
   var BASE = (window.__LINUX_BASE || "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/linux/");
@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     say("booting...");
     emu = new V86({
       wasm_path: files.wasm,
-      memory_size: 96 * 1024 * 1024,
+      memory_size: 192 * 1024 * 1024,
       vga_memory_size: 2 * 1024 * 1024,
       bios: { buffer: files.bios },
       vga_bios: { buffer: files.vga },
