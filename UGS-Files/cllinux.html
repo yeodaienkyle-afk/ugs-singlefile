@@ -11,7 +11,8 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 #bar button{background:#2a2a36;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px 9px;cursor:pointer}
 #bar button:hover{background:#3a3a4a}
 #status{margin-left:auto;color:#aaa}
-#term{position:absolute;top:36px;left:0;right:0;bottom:0;padding:6px;box-sizing:border-box}
+#term{padding:6px;box-sizing:border-box;overflow:hidden}
+#term .xterm-viewport{overflow-y:hidden!important}
 #term .xterm{height:100%}
 #msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;font-size:15px;line-height:1.6}
 #msg small{color:#888}
@@ -25,6 +26,14 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 #dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #dlg button{background:#2a2a36;color:#ddd;border:1px solid #444;border-radius:4px;padding:5px 12px;cursor:pointer}
 #dlg details{margin-top:12px;color:#bbb}
+
+#wrap{position:absolute;top:36px;left:0;right:0;bottom:0;display:flex}
+#term{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;flex:1 1 50%;min-width:0;height:100%}
+#pv{display:none;flex:1 1 50%;min-width:0;flex-direction:column;border-left:2px solid #2a2a36;background:#fff}
+#pvbar{display:flex;gap:8px;align-items:center;background:#15151c;color:#ddd;padding:4px 8px;font-size:12px}
+#pvbar button{background:#2a2a36;color:#ddd;border:1px solid #444;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:12px}
+#pvf{flex:1;border:0;width:100%;background:#fff}
+@media (max-width:700px){#wrap{flex-direction:column}#pv{border-left:0;border-top:2px solid #2a2a36}}
 </style>
 </head>
 <body>
@@ -41,11 +50,6 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 </select></label>
 <label id="nurlw">Relay address
 <input id="nurl" placeholder="wss://my-server.example.com/"></label>
-<div id="wspick" style="margin-top:10px"><b>Web sockets (pick one to use):</b>
-<div id="wslist" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
-<small style="display:block;margin-top:6px;color:#888">Support catclass @ catclass.net</small>
-<small style="display:block;margin-top:2px;color:#888">Support lucide at <a href="https://cdn.jsdelivr.net/gh/lucideproxy/svg@latest/logo.svg#/" target="_blank" rel="noopener" style="color:#8cf">https://cdn.jsdelivr.net/gh/lucideproxy/svg@latest/logo.svg#/</a></small>
-<small style="display:block;margin-top:2px;color:#888">Support tung tung tung at <a href="https://s3.amazonaws.com/leahh-5a8u/index.html" target="_blank" rel="noopener" style="color:#8cf">https://s3.amazonaws.com/leahh-5a8u/index.html</a></small></div>
 <details><summary>How do I use a wss:// link?</summary>
 <p><b>Wisp relay (recommended):</b> run a Wisp server on a machine you control (for example the open-source <code>wisp-server-node</code> package on npm; follow its README) and put it behind HTTPS so it has a <code>wss://</code> address. Paste that address above, for example <code>wss://my-server.example.com/wisp/</code>. A <code>wss://</code> address works as-is; <code>wisp://</code> and <code>wisps://</code> are accepted too.</p>
 <p><b>Raw Ethernet relay:</b> an older v86 relay that carries whole network packets over a WebSocket. Use this only if your server is that kind.</p>
@@ -54,8 +58,8 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 </details>
 <div class="row"><button id="ncancel">Cancel</button><button id="napply">Apply and reboot</button></div>
 </div></div>
-<div id="term"></div>
-<div id="msg">Downloading Linux (about 21 MB)...<br><small id="det"></small></div>
+<div id="wrap"><div id="term"></div><div id="pv"><div id="pvbar"><b>Preview</b><span id="pvname"></span><span style="flex:1"></span><button id="pvr">Reload</button><button id="pvn">Open in new tab</button><button id="pvx">Close</button></div><iframe id="pvf" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe></div></div>
+<div id="msg">Downloading Linux (about 9 MB)...<br><small id="det"></small></div>
 <script>
 (function () {
   var BASE = (window.__LINUX_BASE || "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/linux/");
@@ -93,7 +97,38 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     if (NET.mode === "ws") return { type: "virtio", relay_url: u };
     return undefined;
   }
-  function netLabel() { return NET.mode === "off" || !netDevice() ? "Network: off" : "Network: " + (NET.mode === "fetch" ? "browser" : "relay") + (NET.mode !== "fetch" && NET.url ? " (" + String(NET.url).replace(/^wss?:\/\//i, "").split("/")[0] + ")" : ""); }
+  function netLabel() { return NET.mode === "off" || !netDevice() ? "Network: off" : "Network: " + (NET.mode === "fetch" ? "browser" : "relay"); }
+
+  var pv = document.getElementById("pv"), pvf = document.getElementById("pvf"), lastHtml = "";
+  function layout() {
+    var term = document.getElementById("term");
+    if (pv.style.display !== "flex" || window.innerWidth <= 700) { term.style.zoom = ""; term.style.flex = ""; return; }
+    var z = Math.max(0.5, Math.min(1, (window.innerWidth * 0.5) / 760));
+    term.style.zoom = z; term.style.flex = "0 0 " + Math.round(window.innerWidth * 0.5 / z) + "px";
+  }
+  window.addEventListener("resize", layout);
+  function showPreview(html) { lastHtml = html; pv.style.display = "flex"; pvf.srcdoc = html; layout(); try { window.dispatchEvent(new Event("resize")); } catch (e) {} }
+  function closePreview() { pv.style.display = "none"; pvf.srcdoc = ""; layout(); }
+  document.getElementById("pvx").onclick = closePreview;
+  document.getElementById("pvr").onclick = function () { if (lastHtml) { pvf.srcdoc = ""; setTimeout(function () { pvf.srcdoc = lastHtml; }, 30); } };
+  document.getElementById("pvn").onclick = function () {
+    if (!lastHtml) return;
+    var u = URL.createObjectURL(new Blob([lastHtml], { type: "text/html" }));
+    window.open(u, "_blank");
+  };
+  function b64utf8(b) { var bin = atob(b), n = bin.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i); return new TextDecoder().decode(a); }
+  var OSC_START = "\x1b]7770;", st = 0, buf = "", chunks = [];
+  function oscByte(c) {
+    // tiny state machine: look for ESC ] 7 7 7 0 ; ... BEL
+    if (st < OSC_START.length) { if (c === OSC_START.charCodeAt(st)) st++; else st = (c === 27 ? 1 : 0); return; }
+    if (c === 7) {
+      var data = buf; buf = ""; st = 0;
+      var i = data.indexOf(";"); var kind = data.slice(0, i), payload = data.slice(i + 1);
+      try { if (kind === "html") showPreview(b64utf8(payload)); else if (kind === "close") closePreview(); } catch (e) {}
+      return;
+    }
+    buf += String.fromCharCode(c);
+  }
   var emu = null, term = null, files = null;
   function start() {
     var holder = document.getElementById("term");
@@ -119,7 +154,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     });
     emu.add_listener("emulator-ready", function () { say("running"); try { holder.querySelector("textarea").focus(); } catch (e) {} });
     var t0 = Date.now(), first = false;
-    emu.add_listener("serial0-output-byte", function () { if (!first) { first = true; say("booted in " + Math.round((Date.now() - t0) / 1000) + "s"); } });
+    emu.add_listener("serial0-output-byte", function (c) { oscByte(c); if (!first) { first = true; say("booted in " + Math.round((Date.now() - t0) / 1000) + "s"); } });
     window.__emu = emu;
   }
   var want = ["xterm.css", "xterm.js", "libv86.js", "v86.wasm", "seabios.bin", "vgabios.bin", "bzImage", "initramfs.gz"];
@@ -140,35 +175,8 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 
   var dlg = document.getElementById("dlg"), nm = document.getElementById("nmode"), nu = document.getElementById("nurl");
   function syncUrl() { document.getElementById("nurlw").style.display = (nm.value === "wisp" || nm.value === "ws") ? "block" : "none"; }
-  var WSHOSTS = [
-    { host: "classroom.linuxoz.net", url: "wss://classroom.linuxoz.net/api/" },
-    { host: "probuildingsupplies.com", url: "wss://probuildingsupplies.com/w/" },
-    { host: "classroom.qjdy.net", url: "wss://classroom.qjdy.net/api/" },
-    { host: "task4z.com", url: "wss://task4z.com/api/" },
-    { host: "ns514995.ip-167-114-208.net", url: "wss://ns514995.ip-167-114-208.net/api/" },
-    { host: "lucide", url: "wss://ns514995.ip-167-114-208.net/api/" },
-    { host: "tung tung tung (bikesense.org)", url: "wss://bikesense.org/wisp/" },
-    { host: "tung tung tung (kidsprepglade.org)", url: "wss://kidsprepglade.org/vv/" },
-    { host: "tung tung tung (kidsprepnest.org)", url: "wss://kidsprepnest.org/vv/" }
-  ];
-  var wslist = document.getElementById("wslist");
-  function markWs() {
-    Array.prototype.forEach.call(wslist.children, function (b) {
-      var on = nm.value === "wisp" && nu.value.trim() === b.getAttribute("data-url");
-      b.style.borderColor = on ? "#8f8" : "#444";
-      b.style.background = on ? "#26402a" : "#2a2a36";
-    });
-  }
-  WSHOSTS.forEach(function (h) {
-    var b = document.createElement("button");
-    b.type = "button"; b.textContent = h.host; b.title = h.url; b.setAttribute("data-url", h.url);
-    b.onclick = function () { nm.value = "wisp"; nu.value = h.url; syncUrl(); markWs(); };
-    wslist.appendChild(b);
-  });
-  nu.addEventListener("input", markWs);
-  nm.addEventListener("change", markWs);
   nm.onchange = syncUrl;
-  document.getElementById("nb").onclick = function () { nm.value = NET.mode; nu.value = NET.url || ""; syncUrl(); markWs(); dlg.style.display = "flex"; };
+  document.getElementById("nb").onclick = function () { nm.value = NET.mode; nu.value = NET.url || ""; syncUrl(); dlg.style.display = "flex"; };
   document.getElementById("ncancel").onclick = function () { dlg.style.display = "none"; };
   document.getElementById("napply").onclick = function () {
     NET = { mode: nm.value, url: nu.value };
