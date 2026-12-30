@@ -41,9 +41,10 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 </select></label>
 <label id="nurlw">Relay address
 <input id="nurl" placeholder="wss://my-server.example.com/"></label>
-<div id="wspick" style="margin-top:10px"><b>Web sockets from catclass (pick one to use):</b>
+<div id="wspick" style="margin-top:10px"><b>Web sockets (pick one to use):</b>
 <div id="wslist" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
-<small style="display:block;margin-top:6px;color:#888">Support catclass @ catclass.net</small></div>
+<small style="display:block;margin-top:6px;color:#888">Support catclass @ catclass.net</small>
+<small style="display:block;margin-top:2px;color:#888">Support lucide at <a href="https://cdn.jsdelivr.net/gh/lucideproxy/svg@latest/logo.svg#/" target="_blank" rel="noopener" style="color:#8cf">https://cdn.jsdelivr.net/gh/lucideproxy/svg@latest/logo.svg#/</a></small></div>
 <details><summary>How do I use a wss:// link?</summary>
 <p><b>Wisp relay (recommended):</b> run a Wisp server on a machine you control (for example the open-source <code>wisp-server-node</code> package on npm; follow its README) and put it behind HTTPS so it has a <code>wss://</code> address. Paste that address above, for example <code>wss://my-server.example.com/wisp/</code>. A <code>wss://</code> address works as-is; <code>wisp://</code> and <code>wisps://</code> are accepted too.</p>
 <p><b>Raw Ethernet relay:</b> an older v86 relay that carries whole network packets over a WebSocket. Use this only if your server is that kind.</p>
@@ -143,7 +144,8 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     { host: "probuildingsupplies.com", url: "wss://probuildingsupplies.com/w/" },
     { host: "classroom.qjdy.net", url: "wss://classroom.qjdy.net/api/" },
     { host: "task4z.com", url: "wss://task4z.com/api/" },
-    { host: "ns514995.ip-167-114-208.net", url: "wss://ns514995.ip-167-114-208.net/api/" }
+    { host: "ns514995.ip-167-114-208.net", url: "wss://ns514995.ip-167-114-208.net/api/" },
+    { host: "lucide", url: "wss://ns514995.ip-167-114-208.net/api/" }
   ];
   var wslist = document.getElementById("wslist");
   function markWs() {
