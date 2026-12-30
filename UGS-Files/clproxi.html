@@ -22,9 +22,6 @@ h1{color:#fff}
 .ugs-btn:hover{background:rgba(255,105,180,.22);border-color:#ff9ec7}
 .ugs-btn b{display:block;font-size:16px;color:#ffd0e4;letter-spacing:.5px}
 .ugs-btn span{display:block;font-size:12px;color:#cfc2c9;margin-top:4px;line-height:1.35}
-.ugs-btn.ph{cursor:default;border-style:dashed;border-color:#7a4a6b;background:rgba(255,255,255,.03)}
-.ugs-btn.ph:hover{background:rgba(255,255,255,.03);border-color:#7a4a6b}
-.ugs-btn.ph b{color:#d9b9c9}
 .ugs-hint{color:#9a8b93;font-size:12px;text-align:center;margin:0 0 14px;font-family:Montserrat,sans-serif}
 .ugs-hint code{color:#ffd0e4}
 .disclaimer{font-size:.75rem;max-width:50%;color:#fff;text-align:center}
@@ -37,35 +34,57 @@ h1{color:#fff}
     <h1 class="largest-text">Proxi</h1>
     <p class="ugs-sub">Pick a proxy to launch.</p>
     <div class="ugs-grid" id="ugsGrid"></div>
-    <p class="ugs-hint">Placeholder cards for now. Proxy links get added here later.</p>
+    <p class="ugs-hint">Pick a card to open it in a new tab. Add <code>?p=&lt;id&gt;</code> to the address to skip this screen.</p>
   </div>
-  <p class="disclaimer">Proxi is a launcher screen for the hub. The cards above are placeholders until links are added.</p>
+  <p class="disclaimer">Proxi is a launcher screen for the hub. Each card opens its site in a new tab.</p>
 </div>
 <script>
 window.__ugsProxies = [
-  {id:"slot1", label:"Slot 1", note:"Placeholder. A proxy will be linked here."},
-  {id:"slot2", label:"Slot 2", note:"Placeholder. A proxy will be linked here."},
-  {id:"slot3", label:"Slot 3", note:"Placeholder. A proxy will be linked here."},
-  {id:"slot4", label:"Slot 4", note:"Placeholder. A proxy will be linked here."}
+  {id:"lucide", label:"Lucide", note:"Opens Lucide in a new tab.", url:"https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/svg2@latest/logo.svg"},
+  {id:"tungtungtung", label:"Tung Tung Tung", note:"Opens Tung Tung Tung in a new tab.", url:"https://s3.amazonaws.com/leahh-5a8u/index.html"},
+  {id:"fern", label:"Fern", note:"Opens Fern in a new tab.", url:"https://s3.amazonaws.com/deaganfern/index.html"},
+  {id:"yukios", label:"YukiOS", note:"Opens YukiOS in a new tab.", url:"https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/YukiOsSingleHtml@main/yukios.svg"}
 ];
 (function () {
   var grid = document.getElementById("ugsGrid");
-  (window.__ugsProxies || []).forEach(function (p) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "ugs-btn ph";
-    b.disabled = true;
-    b.innerHTML = "<b>" + p.label + "</b><span>" + p.note + "</span>";
-    grid.appendChild(b);
-  });
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function launch(url) {
+    var w = null;
+    try { w = window.open("about:blank", "_blank"); } catch (e) {}
+    if (!w) { location.href = url; return; }
+    var doc = '<!doctype html><html lang="en-us"><head><meta charset="utf-8"><title>Home</title>'
+      + '<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">'
+      + '<style>html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0d12}</style>'
+      + '</head><body><iframe src="' + esc(url) + '" allowfullscreen></iframe></body></html>';
+    try {
+      w.document.open();
+      w.document.write(doc);
+      w.document.close();
+    } catch (e) { try { w.location.href = url; } catch (e2) {} }
+  }
+
   function pick(id) {
     var list = window.__ugsProxies || [], p = null;
     for (var i = 0; i < list.length; i++) { if (list[i] && list[i].id === id) { p = list[i]; } }
     if (!p || !p.url) { return false; }
-    window.open(p.url, "_blank");
+    launch(p.url);
     return true;
   }
   window.__ugsPick = pick;
+
+  (window.__ugsProxies || []).forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ugs-btn";
+    b.innerHTML = "<b>" + p.label + "</b><span>" + p.note + "</span>";
+    b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); pick(p.id); };
+    grid.appendChild(b);
+  });
+
   var wanted = null;
   try { wanted = new URLSearchParams(location.search).get("p"); } catch (e) {}
   if (wanted) { pick(wanted); }

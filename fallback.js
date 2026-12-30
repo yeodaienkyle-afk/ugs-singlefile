@@ -3272,7 +3272,6 @@ let files = [
   "codeorg",
   "esm",
   "geometry-swallow",
-  "lucide",
   "npm",
   "skypack",
   "supremeduelistfix",
