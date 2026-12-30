@@ -41,6 +41,9 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 </select></label>
 <label id="nurlw">Relay address
 <input id="nurl" placeholder="wss://my-server.example.com/"></label>
+<div id="wspick" style="margin-top:10px"><b>Web sockets from catclass (pick one to use):</b>
+<div id="wslist" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+<small style="display:block;margin-top:6px;color:#888">Support catclass @ catclass.net</small></div>
 <details><summary>How do I use a wss:// link?</summary>
 <p><b>Wisp relay (recommended):</b> run a Wisp server on a machine you control (for example the open-source <code>wisp-server-node</code> package on npm; follow its README) and put it behind HTTPS so it has a <code>wss://</code> address. Paste that address above, for example <code>wss://my-server.example.com/wisp/</code>. A <code>wss://</code> address works as-is; <code>wisp://</code> and <code>wisps://</code> are accepted too.</p>
 <p><b>Raw Ethernet relay:</b> an older v86 relay that carries whole network packets over a WebSocket. Use this only if your server is that kind.</p>
@@ -88,7 +91,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     if (NET.mode === "ws") return { type: "virtio", relay_url: u };
     return undefined;
   }
-  function netLabel() { return NET.mode === "off" || !netDevice() ? "Network: off" : "Network: " + (NET.mode === "fetch" ? "browser" : "relay"); }
+  function netLabel() { return NET.mode === "off" || !netDevice() ? "Network: off" : "Network: " + (NET.mode === "fetch" ? "browser" : "relay") + (NET.mode !== "fetch" && NET.url ? " (" + String(NET.url).replace(/^wss?:\/\//i, "").split("/")[0] + ")" : ""); }
   var emu = null, term = null, files = null;
   function start() {
     var holder = document.getElementById("term");
@@ -135,8 +138,31 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 
   var dlg = document.getElementById("dlg"), nm = document.getElementById("nmode"), nu = document.getElementById("nurl");
   function syncUrl() { document.getElementById("nurlw").style.display = (nm.value === "wisp" || nm.value === "ws") ? "block" : "none"; }
+  var WSHOSTS = [
+    { host: "classroom.linuxoz.net", url: "wss://classroom.linuxoz.net/api/" },
+    { host: "probuildingsupplies.com", url: "wss://probuildingsupplies.com/w/" },
+    { host: "classroom.qjdy.net", url: "wss://classroom.qjdy.net/api/" },
+    { host: "task4z.com", url: "wss://task4z.com/api/" },
+    { host: "ns514995.ip-167-114-208.net", url: "wss://ns514995.ip-167-114-208.net/api/" }
+  ];
+  var wslist = document.getElementById("wslist");
+  function markWs() {
+    Array.prototype.forEach.call(wslist.children, function (b) {
+      var on = nm.value === "wisp" && nu.value.trim() === b.getAttribute("data-url");
+      b.style.borderColor = on ? "#8f8" : "#444";
+      b.style.background = on ? "#26402a" : "#2a2a36";
+    });
+  }
+  WSHOSTS.forEach(function (h) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = h.host; b.title = h.url; b.setAttribute("data-url", h.url);
+    b.onclick = function () { nm.value = "wisp"; nu.value = h.url; syncUrl(); markWs(); };
+    wslist.appendChild(b);
+  });
+  nu.addEventListener("input", markWs);
+  nm.addEventListener("change", markWs);
   nm.onchange = syncUrl;
-  document.getElementById("nb").onclick = function () { nm.value = NET.mode; nu.value = NET.url || ""; syncUrl(); dlg.style.display = "flex"; };
+  document.getElementById("nb").onclick = function () { nm.value = NET.mode; nu.value = NET.url || ""; syncUrl(); markWs(); dlg.style.display = "flex"; };
   document.getElementById("ncancel").onclick = function () { dlg.style.display = "none"; };
   document.getElementById("napply").onclick = function () {
     NET = { mode: nm.value, url: nu.value };
