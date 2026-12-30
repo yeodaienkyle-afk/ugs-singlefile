@@ -15,12 +15,42 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
 #term .xterm{height:100%}
 #msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;font-size:15px;line-height:1.6}
 #msg small{color:#888}
+
+#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;align-items:center;justify-content:center}
+#dlg .box{background:#1b1b24;border:1px solid #3a3a4a;border-radius:8px;max-width:560px;width:calc(100% - 32px);max-height:88vh;overflow:auto;padding:16px;font-size:14px;line-height:1.5}
+#dlg h3{margin:0 0 8px}
+#dlg label{display:block;margin-top:10px;color:#bbb}
+#dlg select,#dlg input{width:100%;box-sizing:border-box;background:#0f0f15;color:#ddd;border:1px solid #444;border-radius:4px;padding:6px;margin-top:3px;font-size:14px}
+#dlg code{background:#0f0f15;padding:1px 4px;border-radius:3px}
+#dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#dlg button{background:#2a2a36;color:#ddd;border:1px solid #444;border-radius:4px;padding:5px 12px;cursor:pointer}
+#dlg details{margin-top:12px;color:#bbb}
 </style>
 </head>
 <body>
-<div id="bar"><b>Linux 6.1 (32-bit)</b><span>BusyBox shell in your browser</span><button id="rb">Reboot</button><button id="fs">Fullscreen</button><span id="status">loading...</span></div>
+<div id="bar"><b>Linux 6.1 (32-bit)</b><span>BusyBox shell in your browser</span><button id="rb">Reboot</button><button id="fs">Fullscreen</button><button id="nb">Network: off</button><span id="status">loading...</span></div>
+<div id="dlg"><div class="box">
+<h3>Network settings</h3>
+<div>The Linux box has no internet by default. Pick how it connects, then press Apply (this reboots it).</div>
+<label>Mode
+<select id="nmode">
+<option value="off">Off (no network card)</option>
+<option value="fetch">Browser web requests (HTTP/HTTPS to sites that allow it)</option>
+<option value="wisp">Relay server I run (Wisp)</option>
+<option value="ws">Relay server I run (raw Ethernet over WebSocket)</option>
+</select></label>
+<label id="nurlw">Relay address
+<input id="nurl" placeholder="wss://my-server.example.com/"></label>
+<details><summary>How do I use a wss:// link?</summary>
+<p><b>Wisp relay (recommended):</b> run a Wisp server on a machine you control (for example the open-source <code>wisp-server-node</code> package on npm; follow its README) and put it behind HTTPS so it has a <code>wss://</code> address. Paste that address above, for example <code>wss://my-server.example.com/wisp/</code>. A <code>wss://</code> address works as-is; <code>wisp://</code> and <code>wisps://</code> are accepted too.</p>
+<p><b>Raw Ethernet relay:</b> an older v86 relay that carries whole network packets over a WebSocket. Use this only if your server is that kind.</p>
+<p><b>Inside Linux:</b> after it boots you'll see "[network up ...]". Then try <code>wget -qO- http://example.com</code>, <code>nslookup example.com</code> or <code>python3 -c "import urllib.request as u;print(u.urlopen('http://example.com').read()[:80])"</code>.</p>
+<p>A page served over https can only use <code>wss://</code> relays, not <code>ws://</code>. The relay sees all traffic, so only use a server you trust. Your network's own filtering still applies.</p>
+</details>
+<div class="row"><button id="ncancel">Cancel</button><button id="napply">Apply and reboot</button></div>
+</div></div>
 <div id="term"></div>
-<div id="msg">Downloading Linux (about 9 MB)...<br><small id="det"></small></div>
+<div id="msg">Downloading Linux (about 12 MB)...<br><small id="det"></small></div>
 <script>
 (function () {
   var BASE = (window.__LINUX_BASE || "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/linux/");
@@ -44,6 +74,21 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
       document.head.appendChild(s);
     });
   }
+
+  var NET = { mode: "off", url: "" };
+  try { var saved = JSON.parse(localStorage.getItem("linux_net") || "null"); if (saved && saved.mode) NET = saved; } catch (e) {}
+  function netDevice() {
+    if (NET.mode === "fetch") return { type: "virtio", relay_url: "fetch" };
+    var u = (NET.url || "").trim();
+    if (!u) return undefined;
+    if (NET.mode === "wisp") {
+      u = u.replace(/^wss:\/\//i, "wisps://").replace(/^ws:\/\//i, "wisp://");
+      return { type: "virtio", relay_url: u };
+    }
+    if (NET.mode === "ws") return { type: "virtio", relay_url: u };
+    return undefined;
+  }
+  function netLabel() { return NET.mode === "off" || !netDevice() ? "Network: off" : "Network: " + (NET.mode === "fetch" ? "browser" : "relay"); }
   var emu = null, term = null, files = null;
   function start() {
     var holder = document.getElementById("term");
@@ -51,6 +96,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     if (emu) { try { emu.destroy(); } catch (e) {} emu = null; }
     msg.style.display = "none";
     say("booting...");
+    document.getElementById("nb").textContent = netLabel();
     emu = new V86({
       wasm_path: files.wasm,
       memory_size: 192 * 1024 * 1024,
@@ -61,6 +107,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
       initrd: { buffer: files.initrd },
       cmdline: "console=ttyS0 quiet loglevel=3",
       serial_container_xtermjs: holder,
+      net_device: netDevice(),
       autostart: true,
       disable_keyboard: true,
       disable_mouse: true
@@ -85,9 +132,22 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
     msg.innerHTML = "Could not load Linux:<br>" + String(e && e.message || e) + "<br><small>Reload to try again.</small>";
     say("error");
   });
+
+  var dlg = document.getElementById("dlg"), nm = document.getElementById("nmode"), nu = document.getElementById("nurl");
+  function syncUrl() { document.getElementById("nurlw").style.display = (nm.value === "wisp" || nm.value === "ws") ? "block" : "none"; }
+  nm.onchange = syncUrl;
+  document.getElementById("nb").onclick = function () { nm.value = NET.mode; nu.value = NET.url || ""; syncUrl(); dlg.style.display = "flex"; };
+  document.getElementById("ncancel").onclick = function () { dlg.style.display = "none"; };
+  document.getElementById("napply").onclick = function () {
+    NET = { mode: nm.value, url: nu.value };
+    try { localStorage.setItem("linux_net", JSON.stringify(NET)); } catch (e) {}
+    dlg.style.display = "none";
+    if (files) start();
+  };
+  dlg.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === dlg) dlg.style.display = "none"; });
   document.getElementById("rb").onclick = function () { if (files) start(); };
   document.getElementById("fs").onclick = function () { try { document.documentElement.requestFullscreen(); } catch (e) {} };
-  document.addEventListener("click", function () { try { document.querySelector("#term textarea").focus(); } catch (e) {} });
+  document.addEventListener("click", function () { if (dlg.style.display === "flex") return; try { document.querySelector("#term textarea").focus(); } catch (e) {} });
 })();
 </script>
 </body>
