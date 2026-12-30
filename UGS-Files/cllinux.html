@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-ui,sans-serif}
+#bar{display:flex;gap:10px;align-items:center;padding:6px 10px;background:#15151c;font-size:13px;border-bottom:1px solid #2a2a36}
+#bar b{color:#8f8}
+#bar button{background:#2a2a36;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px 9px;cursor:pointer}
+#bar button:hover{background:#3a3a4a}
+#status{margin-left:auto;color:#aaa}
+#term{position:absolute;top:36px;left:0;right:0;bottom:0;padding:6px;box-sizing:border-box}
+#term .xterm{height:100%}
+#msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;font-size:15px;line-height:1.6}
+#msg small{color:#888}
+</style>
+</head>
+<body>
+<div id="bar"><b>Linux 6.1 (32-bit)</b><span>BusyBox shell in your browser</span><button id="rb">Reboot</button><button id="fs">Fullscreen</button><span id="status">loading...</span></div>
+<div id="term"></div>
+<div id="msg">Downloading Linux (about 5 MB)...<br><small id="det"></small></div>
+<script>
+(function () {
+  var BASE = (window.__LINUX_BASE || "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/linux/");
+  var status = document.getElementById("status"), det = document.getElementById("det"), msg = document.getElementById("msg");
+  function say(t) { status.textContent = t; }
+  function fetchRetry(name, kind, tries) {
+    tries = tries || 5;
+    return fetch(BASE + name).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + name);
+      return kind === "text" ? r.text() : r.arrayBuffer();
+    }).catch(function (e) {
+      if (tries <= 1) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return fetchRetry(name, kind, tries - 1); });
+    });
+  }
+  function runScript(text) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+      var s = document.createElement("script");
+      s.src = url; s.onload = function () { ok(); }; s.onerror = function () { bad(new Error("script failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  var emu = null, term = null, files = null;
+  function start() {
+    var holder = document.getElementById("term");
+    holder.innerHTML = "";
+    if (emu) { try { emu.destroy(); } catch (e) {} emu = null; }
+    msg.style.display = "none";
+    say("booting...");
+    emu = new V86({
+      wasm_path: files.wasm,
+      memory_size: 96 * 1024 * 1024,
+      vga_memory_size: 2 * 1024 * 1024,
+      bios: { buffer: files.bios },
+      vga_bios: { buffer: files.vga },
+      bzimage: { buffer: files.kernel },
+      initrd: { buffer: files.initrd },
+      cmdline: "console=ttyS0 quiet loglevel=3",
+      serial_container_xtermjs: holder,
+      autostart: true,
+      disable_keyboard: true,
+      disable_mouse: true
+    });
+    emu.add_listener("emulator-ready", function () { say("running"); try { holder.querySelector("textarea").focus(); } catch (e) {} });
+    var t0 = Date.now(), first = false;
+    emu.add_listener("serial0-output-byte", function () { if (!first) { first = true; say("booted in " + Math.round((Date.now() - t0) / 1000) + "s"); } });
+    window.__emu = emu;
+  }
+  var want = ["xterm.css", "xterm.js", "libv86.js", "v86.wasm", "seabios.bin", "vgabios.bin", "bzImage", "initramfs.gz"];
+  var done = 0;
+  function track(p) { return p.then(function (v) { done++; det.textContent = done + " / " + want.length + " files"; return v; }); }
+  Promise.all([
+    track(fetchRetry("xterm.css", "text")), track(fetchRetry("xterm.js", "text")), track(fetchRetry("libv86.js", "text")),
+    track(fetchRetry("v86.wasm")), track(fetchRetry("seabios.bin")), track(fetchRetry("vgabios.bin")),
+    track(fetchRetry("bzImage")), track(fetchRetry("initramfs.gz"))
+  ]).then(function (r) {
+    var st = document.createElement("style"); st.textContent = r[0]; document.head.appendChild(st);
+    files = { wasm: URL.createObjectURL(new Blob([r[3]], { type: "application/wasm" })), bios: r[4], vga: r[5], kernel: r[6], initrd: r[7] };
+    return runScript(r[1]).then(function () { return runScript(r[2]); });
+  }).then(start).catch(function (e) {
+    msg.innerHTML = "Could not load Linux:<br>" + String(e && e.message || e) + "<br><small>Reload to try again.</small>";
+    say("error");
+  });
+  document.getElementById("rb").onclick = function () { if (files) start(); };
+  document.getElementById("fs").onclick = function () { try { document.documentElement.requestFullscreen(); } catch (e) {} };
+  document.addEventListener("click", function () { try { document.querySelector("#term textarea").focus(); } catch (e) {} });
+})();
+</script>
+</body>
+</html>
