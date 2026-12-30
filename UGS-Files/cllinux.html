@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#ddd;font-family:system-
   function say(t) { status.textContent = t; }
   function fetchRetry(name, kind, tries) {
     tries = tries || 5;
-    return fetch(BASE + name).then(function (r) {
+    return fetch(BASE + name + (name === "initramfs.gz" ? "?v=4dd62cf" : "")).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " for " + name);
       return kind === "text" ? r.text() : r.arrayBuffer();
     }).catch(function (e) {
