@@ -6,6 +6,33 @@
 <link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
 <title>Home</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<script>
+// Fallback: if jsDelivr refuses a game file (e.g. 403 on tiny images), retry it from GitHub directly.
+(function () {
+	var m = /ugs-singlefile@([0-9a-f]{40})\/blumgislime\//.exec(document.baseURI);
+	if (!m) return;
+	var CDN = document.baseURI;
+	var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/" + m[1] + "/blumgislime/";
+	function alt(u) { u = String(u); return u.indexOf(CDN) === 0 ? RAW + u.slice(CDN.length) : null; }
+	var f = window.fetch;
+	window.fetch = function (input, init) {
+		var u = typeof input === "string" ? input : input && input.url;
+		var a = u && alt(u);
+		var p = f.apply(this, arguments);
+		if (!a) return p;
+		return p.then(function (r) { return r.ok ? r : f.call(window, a, init); }, function () { return f.call(window, a, init); });
+	};
+	var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+	Object.defineProperty(HTMLImageElement.prototype, "src", {
+		get: d.get,
+		set: function (v) {
+			var a = alt(v), img = this;
+			if (a) img.addEventListener("error", function once() { img.removeEventListener("error", once); d.set.call(img, a); });
+			d.set.call(this, v);
+		}
+	});
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="file.css">
 <script>
