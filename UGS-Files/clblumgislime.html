@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@0d37fbd400162a6a0db6b517841ba24e38f5ad97/blumgislime/">
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<title>Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="file.css">
+<script>
+// Offline stand-in for the Poki SDK: no ads, no tracking.
+(function () {
+	var ok = function () { return Promise.resolve(); };
+	var sdk = { init: ok, setDebug: function () {}, rewardedBreak: function () { return Promise.resolve(true); }, commercialBreak: ok };
+	window.PokiSDK = new Proxy(sdk, { get: function (t, k) { return k in t ? t[k] : function () { return Promise.resolve(); }; } });
+})();
+</script>
+</head>
+<body>
+<script src="box2d.wasm.js"></script>
+<script src="scripts/supportcheck.js"></script>
+<script src="scripts/main.js" type="module"></script>
+</body>
+</html>
