@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@146c7347096a7be0f3d772736f7b6e4449d470b4/hillsofsteel/">
+	<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+	<title>Home</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>html,body{margin:0;height:100%;background:#231F20;user-select:none;-webkit-user-select:none}</style>
+	<script>
+	// Offline stand-in for the Poki SDK: no ads, no tracking.
+	(function () {
+		var ok = function () { return Promise.resolve(); };
+		var sdk = {
+			init: ok, setDebug: function () {}, gameLoadingStart: function () {},
+			gameLoadingProgress: function () {}, gameLoadingFinished: function () {},
+			commercialBreak: ok, rewardedBreak: function () { return Promise.resolve(true); },
+			shareableURL: function () { return Promise.reject(); }
+		};
+		window.PokiSDK = new Proxy(sdk, { get: function (t, k) { return k in t ? t[k] : function () { return Promise.resolve(); }; } });
+	})();
+	window.config = {
+		loader: 'unity-2020',
+		debug: false,
+		maxRatio: 16 / 9,
+		minRatio: 9 / 16,
+		title: 'Hills of Steel',
+		thumbnail: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
+		numScreenshots: 4,
+		unityVersion: '2022.3.11f1',
+		unityWebglBuildUrl: '',
+		fileSize: 31,
+		streamingAssetsUrlOverride: 'https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@146c7347096a7be0f3d772736f7b6e4449d470b4/hillsofsteel/StreamingAssets',
+		codeUrlOverride: 'https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/146c7347096a7be0f3d772736f7b6e4449d470b4/hillsofsteel/Build/56f1f941ee22645b0b39a7f16efdf404.wasm',
+		"metadata": {"background_color":"#231F20","code_filename":"56f1f941ee22645b0b39a7f16efdf404.wasm","company_name":"Superplus Games","data_filename":"bfe461d646beb79f3120aa2756c42458.data","framework_filename":"d6d297fad48c9e53cbdcfdb2d71ee59c.hacked.js","height":"580","loader_filename":"hos-poki.loader.js","product_name":"Hills of Steel","product_version":"1.6.0","unity_version":"2022.3.11f1","use_data_caching":"true","use_threads":"false","use_wasm":"true","use_webgl_2_0":"true","width":"1031"}
+	};
+	</script>
+</head>
+<body>
+	<script src="unity-2020.js"></script>
+	<script>
+	// Hacked version: on first run, writes a maxed save into this page's own save slot, then reloads once.
+	(function () {
+		var FLAG = "hos_hacked_v1";
+		try { if (localStorage.getItem(FLAG)) return; } catch (e) { return; }
+		function build() {
+			var kv = {
+				JourneyRecord: "[2,2,1,2]", audioOn: 1, blood_color: 2, bundleVersion: 486,
+				cobraAirstrikeCards: 99999, cobraDoubleDamageCards: 99999, cobraDroneCards: 99999,
+				cobraHealingDroneCards: 99999, cobraNapalmCards: 99999, cobraRapidReloadCards: 99999,
+				cobraShockwaveCards: 99999, cobraWallCards: 99999,
+				currentLocalOffsetToUTC: "0", garageCounter: 1, gems: 99999999, journeyVisited: 2,
+				musicOn: 1, picked_skin: 10, picked_weapon: 10, playedDays: 1, selectedTank: 0,
+				sessionCount: 2, version: 1450, weapon_buy_tutor: 1, whatsNewSeen: 1450, xp: 7
+			};
+			for (var i = 0; i < 20; i++) { kv["tank" + i + "_unlocked"] = 1; kv["tank" + i + "Level"] = 10; kv["tank" + i + "Cards"] = 99999; }
+			var keys = Object.keys(kv).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; });
+			var out = [85,110,105,116,121,80,114,102,0,0,1,0,0,0,16,0];
+			function str(t) { for (var j = 0; j < t.length; j++) out.push(t.charCodeAt(j)); }
+			keys.forEach(function (k) {
+				var v = kv[k]; out.push(k.length); str(k);
+				if (typeof v === "number") { out.push(254, v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
+				else { out.push(v.length); str(v); }
+			});
+			return new Uint8Array(out);
+		}
+		var tries = 0;
+		var iv = setInterval(function () {
+			if (++tries > 240) { clearInterval(iv); return; }
+			try {
+				var FS = window.unityGame && window.unityGame.Module && window.unityGame.Module.FS;
+				if (!FS) return;
+				var dirs = FS.readdir("/idbfs").filter(function (d) { return d !== "." && d !== ".."; });
+				if (!dirs.length) return;
+				clearInterval(iv);
+				FS.writeFile("/idbfs/" + dirs[0] + "/PlayerPrefs", build());
+				FS.syncfs(false, function () { try { localStorage.setItem(FLAG, "1"); } catch (e) {} location.reload(); });
+			} catch (e) {}
+		}, 500);
+	})();
+	</script>
+</body>
+</html>
