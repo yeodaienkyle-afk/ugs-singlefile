@@ -818,6 +818,7 @@ let files = [
   "cldokisansddlcrevived",
   "cldokitgecomplete",
   "cldokisaviormeta",
+  "clhillsofsteel",
   "clmicropolisjs",
   "cldomeromantik",
   "clDominoes",
