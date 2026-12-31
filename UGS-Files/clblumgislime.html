@@ -13,10 +13,10 @@
 	if (!m) return;
 	var CDN = document.baseURI;
 	var RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/" + m[1] + "/blumgislime/";
-	function alt(u) { u = String(u); return u.indexOf(CDN) === 0 ? RAW + u.slice(CDN.length) : null; }
+	function alt(u) { try { u = new URL(String(u), CDN).href; } catch (e) { return null; } return u.indexOf(CDN) === 0 ? RAW + u.slice(CDN.length) : null; }
 	var f = window.fetch;
 	window.fetch = function (input, init) {
-		var u = typeof input === "string" ? input : input && input.url;
+		var u = typeof input === "string" ? input : input && (input.url || input.href || String(input));
 		var a = u && alt(u);
 		var p = f.apply(this, arguments);
 		if (!a) return p;
