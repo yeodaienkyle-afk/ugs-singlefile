@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<title>Home</title>
+<script src="coi-serviceworker.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:system-ui,Arial,sans-serif}
+#pick{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 16px;box-sizing:border-box}
+#pick h1{margin:0;font-size:26px;color:#fff}
+#pick p{margin:0;max-width:34em;color:#9aa;font-size:14px;line-height:1.5}
+#pick button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:16px;cursor:pointer}
+#pick button:hover{background:#1d4ed8}
+#warn{color:#f87171;font-weight:600}
+#game{width:100%;height:100%;display:none}
+</style>
+</head>
+<body>
+<div id="pick">
+  <h1>PSP</h1>
+  <p>Choose a PSP game file from your computer (.iso, .cso or .pbp). It loads in your browser and is never uploaded.</p>
+  <button id="btn">Choose game file</button>
+  <input type="file" id="file" accept=".iso,.cso,.pbp,.zip,.7z" hidden>
+  <p id="warn"></p>
+  <p id="info"></p>
+</div>
+<div id="game"></div>
+<script>
+(function () {
+	var warn = document.getElementById("warn"), info = document.getElementById("info");
+	if (!window.crossOriginIsolated) {
+		info.textContent = "Setting things up\u2026 if this stays here, reload once.";
+	}
+	if (!window.WebGL2RenderingContext) warn.textContent = "This browser does not support WebGL 2, which PSP needs.";
+	document.getElementById("btn").onclick = function () { document.getElementById("file").click(); };
+	document.getElementById("file").onchange = function (e) {
+		var f = e.target.files[0];
+		if (!f) return;
+		if (!window.crossOriginIsolated) {
+			warn.textContent = "Not ready: this page must be served with cross-origin isolation headers. See README.";
+			return;
+		}
+		document.getElementById("pick").style.display = "none";
+		document.getElementById("game").style.display = "block";
+		window.EJS_player = "#game";
+		window.EJS_core = "psp";
+		window.EJS_gameName = f.name.replace(/\.[^.]+$/, "");
+		window.EJS_gameUrl = URL.createObjectURL(f);
+		window.EJS_pathtodata = "data/";
+		window.EJS_DEBUG_XX = true;
+		window.EJS_startOnLoaded = true;
+		window.EJS_language = "en-US";
+		window.EJS_threads = true;
+		var s = document.createElement("script");
+		s.src = "data/loader.js";
+		document.body.appendChild(s);
+	};
+})();
+</script>
+</body>
+</html>
