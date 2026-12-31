@@ -820,6 +820,7 @@ let files = [
   "cldokisaviormeta",
   "clhillsofsteel",
   "clhillsofsteelhacked",
+  "clblumgislime",
   "clmicropolisjs",
   "cldomeromantik",
   "clDominoes",
