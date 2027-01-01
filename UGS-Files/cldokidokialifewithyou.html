@@ -98,12 +98,14 @@ async function start() {
     step();
     for (var n of Object.keys(ORIGINAL)) { files.push([n, await original(n)]); step(); }
     for (var m of MODFILES) { files.push([m, BIG[m] ? await bigBytes(CHUNK + m + ".rpa", BIG[m]) : await bytes(await get(MOD + m + ".rpa", 3))]); step(); }
+    var CLEAN = new Uint8Array(await (await get("https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ddlc-clean/ugs_clean.rpy", 3)).arrayBuffer());   // horror filter (ddlc-clean/ugs_clean.rpy)
     window.gameZipURL = URL.createObjectURL(await get(SMALL, 3));
     st.textContent = "Starting engine...";
     window.Module = {
       locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; },
       // Put the big archives straight into the engine's file system, without copying them.
       preRun: [function () {
+        FS.mkdirTree("/game"); FS.writeFile("/game/ugs_clean.rpy", CLEAN);
         FS.mkdirTree("/game");
         files.forEach(function (f) { FS.writeFile("/game/" + f[0] + ".rpa", f[1], { canOwn: true }); });
         files = [];

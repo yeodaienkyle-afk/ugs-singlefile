@@ -103,9 +103,10 @@ async function start() {
     });
     st.textContent = "Downloading mod...";
     pieces.push(await get(MOD, 3));
+    var CLEAN = new Uint8Array(await (await get("https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ddlc-clean/ugs_clean.rpy", 3)).arrayBuffer());   // horror filter (ddlc-clean/ugs_clean.rpy)
     window.gameZipURL = URL.createObjectURL(new Blob(pieces, { type: "application/zip" }));
     st.textContent = "Starting engine...";
-    window.Module = { locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; } };
+    window.Module = { preRun: [function () { FS.mkdirTree("/game"); FS.writeFile("/game/ugs_clean.rpy", CLEAN); }], locateFile: function (name) { return name === "renpy.wasm" ? WASM : ENGINE + name; } };
     WASM = URL.createObjectURL(new Blob([await get(ENGINE + "renpy.wasm.000", 3), await get(ENGINE + "renpy.wasm.001", 3)], { type: "application/wasm" }));
     var pre = await get(ENGINE + "renpy-pre.js", 3);
     var main = await get(ENGINE + "renpy.js", 3);
