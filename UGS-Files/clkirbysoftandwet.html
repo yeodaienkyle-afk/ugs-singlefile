@@ -6,14 +6,15 @@
 
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
     <base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/kirby-soft-and-wet@3c3356d31f9e86660c4386cfd9a8c42001f05917/">
-    <title>Home</title>
-    <link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
     <script>
-    /* Kirby ~ Soft & Wet is served from cdn.jsdelivr.net as 11 parts because the
-       data file is 192 MB and jsdelivr refuses single files over 20 MB. The parts
-       are fetched here, joined into one blob, and runner.js is only started once
-       that blob exists, so every request for game.unx is answered synchronously. */
+    /* Kirby ~ Soft & Wet (v1.2.9 HTML5 build) is served from cdn.jsdelivr.net as
+       11 parts because the data file is 192 MB and jsdelivr refuses single
+       files over 20 MB. The parts are fetched here, joined into one blob, and
+       runner.js is only started once that blob exists, so every request for
+       game.unx is answered synchronously. media.base44 is not needed. */
     (function () {
       var BASE = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/kirby-soft-and-wet@3c3356d31f9e86660c4386cfd9a8c42001f05917/";
       var PARTS = 11;
@@ -73,13 +74,12 @@
     })();
     </script>
 
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
 
     <!-- Builtin injector for disabling cache -->
     
 
-    <title>Created with GameMaker:Studio</title>
+    <title>Home</title>
+    <link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
 
     <!-- Custom PreStyle code is injected here -->
     
@@ -654,7 +654,11 @@
       </div>
     </div>
 
-   <script id="tick-worker" type="javascript/worker">
+   
+
+   
+
+    <script id="tick-worker" type="javascript/worker">
       let running = false;
       let stop_called = false;
 
