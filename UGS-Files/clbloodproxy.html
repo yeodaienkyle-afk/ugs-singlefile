@@ -36,7 +36,7 @@ button.on{background:#2a3550;border-color:#4a5f8f}
     <input id="url" type="text" placeholder="https://example.com" spellcheck="false" autocomplete="off" autocapitalize="off">
     <button class="go" id="go">Go</button>
     <button id="srcbtn" title="Show the fetched source">Source</button>
-    <button id="openbtn" title="Open the fetched page in a new tab">Open</button>
+    <button id="openbtn" title="Open the page in its own top-level tab (no iframe)">Own tab</button>
   </header>
   <div id="status">Loading engine…</div>
   <div id="view"><iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals" referrerpolicy="no-referrer"></iframe><pre id="src"></pre></div>
@@ -81,7 +81,7 @@ button.on{background:#2a3550;border-color:#4a5f8f}
     if (/^[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?(\/|\?|#|$)/i.test(t) || /^localhost(?::\d+)?(\/|$)/i.test(t)) return "https://" + t;
     return "https://duckduckgo.com/html/?q=" + encodeURIComponent(t);
   }
-  var HOOK = '<script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var u;try{u=new URL(a.href,document.baseURI)}catch(_){return}if(u.protocol!=="http:"&&u.protocol!=="https:")return;e.preventDefault();parent.postMessage({__bp:"nav",url:u.href},"*")},true);})();<\/script>';
+  var HOOK = '<script>(function(){var W=window,P=W.parent;try{W.opener=null}catch(e){}try{Object.defineProperty(W,"top",{get:function(){return W},configurable:true})}catch(e){try{W.top=W}catch(e2){}}try{Object.defineProperty(W,"parent",{get:function(){return W},configurable:true})}catch(e){try{W.parent=W}catch(e2){}}try{Object.defineProperty(W,"frameElement",{get:function(){return null},configurable:true})}catch(e){}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var u;try{u=new URL(a.href,document.baseURI)}catch(_){return}if(u.protocol!=="http:"&&u.protocol!=="https:")return;e.preventDefault();if(typeof W.__bpGo==="function"){try{W.__bpGo(u.href);return}catch(_){}}P.postMessage({__bp:"nav",url:u.href},"*")},true);})();<\/script>';
   function rewrite(html, base) {
     html = html.replace(/<meta[^>]+http-equiv=["']?content-security-policy["']?[^>]*>/gi, "");
     var baseTag = '<base href="' + escAttr(base) + '">' + HOOK;
@@ -129,11 +129,38 @@ button.on{background:#2a3550;border-color:#4a5f8f}
   document.getElementById("go").onclick = function () { go(urlIn.value); };
   urlIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(urlIn.value); } });
   srcBtn.onclick = function () { showSrc(!showingSrc); };
-  openBtn.onclick = function () {
-    if (!lastRaw) return;
-    var blob = new Blob([rewrite(lastRaw, lastUrl)], { type: "text/html" });
-    window.open(URL.createObjectURL(blob), "_blank", "noopener");
-  };
+  var topWin = null;
+  function writeDoc(w, html) { w.document.open(); w.document.write(html); w.document.close(); }
+  async function goTopWin(w, input) {
+    var url = normalize(input);
+    if (!url) { status("Type a URL first.", true); return; }
+    urlIn.value = url;
+    var lc;
+    try { lc = await loadEngine(); } catch (e) { status("Engine failed: " + (e && e.message ? e.message : e), true); return; }
+    try {
+      lc.set_websocket(hostSel.value);
+      status("Fetching (own tab) " + url + " …");
+      var r = await lc.fetch(url);
+      var type = (r.headers.get("content-type") || "").toLowerCase();
+      var text = await r.text();
+      lastRaw = text; lastUrl = url;
+      status("HTTP " + r.status + " · " + (type || "unknown type") + " · " + text.length + " bytes (own tab)");
+      if (/html|xml/.test(type) || (!type && /^\s*</.test(text))) writeDoc(w, rewrite(text, url));
+      else writeDoc(w, '<!doctype html><meta charset="utf-8"><title>Home</title><pre style="white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;padding:12px;background:#0b0d12;color:#cfd6e6">' + escAttr(text) + '</pre>');
+    } catch (e) { status("Failed: " + (e && e.message ? e.message : e), true); }
+  }
+  function openTop(input) {
+    var url = normalize(input);
+    if (!url) { status("Type a URL first.", true); return; }
+    var w = null;
+    try { w = window.open("about:blank", "bptop"); } catch (e) {}
+    if (!w) { status("Popup blocked. Allow pop-ups for this page, then try again.", true); return; }
+    topWin = w; window.__bpTopWin = w;
+    try { w.__bpGo = function (u) { goTopWin(w, u); }; } catch (e) {}
+    goTopWin(w, url);
+  }
+  window.__bpOpenTop = openTop;
+  openBtn.onclick = function () { openTop(lastUrl || urlIn.value); };
   hostSel.onchange = function () { status("Web socket: " + hostSel.options[hostSel.selectedIndex].textContent); };
   window.addEventListener("message", function (e) { if (e.data && e.data.__bp === "nav" && typeof e.data.url === "string") go(e.data.url); });
   window.__bpGo = go;
