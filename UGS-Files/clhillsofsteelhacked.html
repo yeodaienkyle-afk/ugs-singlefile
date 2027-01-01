@@ -79,5 +79,97 @@
 		}, 500);
 	})();
 	</script>
+	<script>
+	// Admin panel (press ` to open/close). Edits the save, then reloads to apply.
+	(function () {
+		var root = document.createElement("div");
+		root.id = "adm";
+		root.style.cssText = "display:none;position:fixed;top:10px;right:10px;z-index:99999;width:250px;background:rgba(15,15,20,.95);color:#eee;font:13px system-ui,Arial,sans-serif;border:1px solid #555;border-radius:8px;padding:10px;user-select:none";
+		root.innerHTML =
+			'<div style="font-weight:700;margin-bottom:6px">Admin panel <span style="float:right;opacity:.6;font-weight:400">` to close</span></div>' +
+			'<style>#adm button{background:#2563eb;color:#fff;border:0;border-radius:5px;padding:5px 8px;margin:2px 2px 2px 0;cursor:pointer;font-size:12px}#adm button.r{background:#b91c1c}#adm input{width:90px;background:#222;color:#fff;border:1px solid #555;border-radius:4px;padding:3px}#adm h4{margin:8px 0 3px;font-size:12px;color:#9ab}</style>' +
+			'<h4>Gems</h4><input id="a_gems" type="number" value="99999999"> <button data-a="gems">Set</button>' +
+			'<h4>Tanks</h4><button data-a="unlock">Unlock all</button> <input id="a_lvl" type="number" value="10" style="width:50px"> <button data-a="level">Set level</button>' +
+			'<h4>Cards / boosters</h4><input id="a_cards" type="number" value="99999"> <button data-a="cards">Set all</button>' +
+			'<h4>XP</h4><input id="a_xp" type="number" value="1000"> <button data-a="xp">Set</button>' +
+			'<h4>Save</h4><button data-a="maxall">Max everything</button> <button class="r" data-a="reset">Reset save</button>' +
+			'<div id="a_msg" style="margin-top:8px;color:#9c9;min-height:15px"></div>';
+		function ready() { return document.body ? (document.body.appendChild(root), true) : false; }
+		if (!ready()) document.addEventListener("DOMContentLoaded", ready);
+		function msg(t) { document.getElementById("a_msg").textContent = t; }
+		function getFS() { var u = window.unityGame; return u && u.Module && u.Module.FS; }
+		function prefsPath(FS) {
+			var d = FS.readdir("/idbfs").filter(function (x) { return x !== "." && x !== ".."; });
+			return d.length ? "/idbfs/" + d[0] + "/PlayerPrefs" : null;
+		}
+		function parse(buf) {
+			var o = {}, p = 16, dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+			while (p < buf.length) {
+				var n = buf[p++], k = String.fromCharCode.apply(null, buf.subarray(p, p + n)); p += n;
+				var t = buf[p++];
+				if (t === 254) { o[k] = dv.getInt32(p, true); p += 4; }
+				else if (t === 255) { o[k] = { f: dv.getFloat32(p, true) }; p += 4; }
+				else { o[k] = String.fromCharCode.apply(null, buf.subarray(p, p + t)); p += t; }
+			}
+			return o;
+		}
+		function build(o) {
+			var out = [85,110,105,116,121,80,114,102,0,0,1,0,0,0,16,0];
+			function str(t) { for (var j = 0; j < t.length; j++) out.push(t.charCodeAt(j)); }
+			Object.keys(o).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }).forEach(function (k) {
+				var v = o[k]; out.push(k.length); str(k);
+				if (typeof v === "number") out.push(254, v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255);
+				else if (typeof v === "string") { out.push(v.length); str(v); }
+				else { var b = new DataView(new ArrayBuffer(4)); b.setFloat32(0, v.f, true); out.push(255, b.getUint8(0), b.getUint8(1), b.getUint8(2), b.getUint8(3)); }
+			});
+			return new Uint8Array(out);
+		}
+		var BOOST = ["Airstrike","DoubleDamage","Drone","HealingDrone","Napalm","RapidReload","Shockwave","Wall"];
+		function num(id, d) { var v = parseInt(document.getElementById(id).value, 10); return isNaN(v) ? d : Math.max(0, Math.min(v, 2000000000)); }
+		function apply(fn) {
+			var FS = getFS();
+			if (!FS) { msg("Game not ready yet"); return; }
+			try {
+				var path = prefsPath(FS);
+				if (!path) { msg("No save folder yet, wait a few seconds"); return; }
+				var o = {};
+				try { o = parse(FS.readFile(path)); } catch (e) {}
+				fn(o);
+				FS.writeFile(path, build(o));
+				msg("Applying\u2026");
+				try { window.unityGame.Module.pauseMainLoop && window.unityGame.Module.pauseMainLoop(); } catch (e) {}
+				FS.syncfs(false, function () { location.reload(); });
+			} catch (e) { msg("Error: " + e); }
+		}
+		var acts = {
+			gems: function (o) { o.gems = num("a_gems", 0); },
+			unlock: function (o) { for (var i = 0; i < 20; i++) o["tank" + i + "_unlocked"] = 1; },
+			level: function (o) { var l = num("a_lvl", 10); for (var i = 0; i < 20; i++) o["tank" + i + "Level"] = l; },
+			cards: function (o) { var c = num("a_cards", 0); for (var i = 0; i < 20; i++) o["tank" + i + "Cards"] = c; BOOST.forEach(function (b) { o["cobra" + b + "Cards"] = c; }); },
+			xp: function (o) { o.xp = num("a_xp", 0); },
+			maxall: function (o) { acts.gems(o); acts.unlock(o); acts.level(o); acts.cards(o); }
+		};
+		root.addEventListener("click", function (e) {
+			var a = e.target && e.target.getAttribute && e.target.getAttribute("data-a");
+			if (!a) return;
+			if (a === "reset") {
+				if (!confirm("Reset the hacked save?")) return;
+				try { localStorage.removeItem("hos_hacked_v1"); } catch (x) {}
+				var FS = getFS();
+				try { FS.unlink(prefsPath(FS)); } catch (x) {}
+				FS.syncfs(false, function () { location.reload(); });
+				return;
+			}
+			apply(acts[a]);
+		});
+		["keydown", "keyup"].forEach(function (ev) { root.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+		window.addEventListener("keydown", function (e) {
+			if (e.code === "Backquote") {
+				e.preventDefault(); e.stopPropagation();
+				root.style.display = root.style.display === "none" ? "block" : "none";
+			}
+		}, true);
+	})();
+	</script>
 </body>
 </html>
