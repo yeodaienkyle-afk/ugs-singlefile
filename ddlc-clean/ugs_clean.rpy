@@ -22,13 +22,13 @@ init 1500 python:
         "gui/sfx/s_kill_glitch1.ogg", "gui/sfx/select_glitch.ogg", "gui/sfx/stab.ogg", "gui/sfx/yuri-kill.ogg"])
     # pictures that disappear
     _UGS_HIDE = _ugs_re.compile(
-        r"^(images/cg/(s_kill|y_kill/)|images/yuri/(stab/|eyes|glitch)|images/natsuki/(ghost|scream|blackeyes|glitch)"
+        r"^(images/cg/(s_kill|y_kill/)|images/yuri/(stab/|eyes|glitch|0b\.)|images/bg/veinmask|images/poem_special/|images/monika/g[34]|gui/poemgame/y_sticker_2g|images/natsuki/(ghost|scream|blackeyes|glitch)"
         r"|images/sayori/(end-)?glitch|images/monika/g[12]\.|images/cg/monika/(monika_scare|monika_glitch|monika_bg_glitch)"
         r"|images/bg/(end-glitch|eyes|glitch|noise|notebook-glitch|poem-glitch|splash-glitch|warning2)"
         r"|gui/(blood_drop|menu_art_[mnsy]_ghost|overlay/confirm_glitch|poemgame/y_sticker_(1_broken|cut_))"
         r")", _ugs_re.I)
     # any file of any mod whose name plainly says gore or a scare (pictures and sounds)
-    _UGS_WORDS = _ugs_re.compile(r"(^|[/_\- ])(gore|blood|bloody|corpse|gory|noose|hanging|hanged|suicide|jumpscare|scream|stab|kill[a-z0-9_]*|deathcg|death_cg|dead_body)([/_.\- 0-9]|$)", _ugs_re.I)
+    _UGS_WORDS = _ugs_re.compile(r"(^|[/_\- ])(gore|blood[a-z]*|bleed[a-z]*|vomit[a-z]*|puke|corpse|gory|noose|hang[a-z]*|suicide|jumpscare|scare[a-z]*|scream[a-z]*|stab[a-z]*|kill[a-z0-9_]*|deathcg|death_cg|dead_body|glitch[a-z0-9]*|skull|guts|creepy|horror|nightmare|ghost[a-z0-9]*)([/_.\- 0-9]|$)", _ugs_re.I)
 
     _ugs_seen = {}
     _ugs_orig_load = _ugs_ldr.load
