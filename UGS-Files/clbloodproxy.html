@@ -81,7 +81,7 @@ button.on{background:#2a3550;border-color:#4a5f8f}
     if (/^[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?(\/|\?|#|$)/i.test(t) || /^localhost(?::\d+)?(\/|$)/i.test(t)) return "https://" + t;
     return "https://duckduckgo.com/html/?q=" + encodeURIComponent(t);
   }
-  var HOOK = '<script>(function(){var W=window,P=W.parent;try{W.opener=null}catch(e){}try{Object.defineProperty(W,"top",{get:function(){return W},configurable:true})}catch(e){try{W.top=W}catch(e2){}}try{Object.defineProperty(W,"parent",{get:function(){return W},configurable:true})}catch(e){try{W.parent=W}catch(e2){}}try{Object.defineProperty(W,"frameElement",{get:function(){return null},configurable:true})}catch(e){}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var u;try{u=new URL(a.href,document.baseURI)}catch(_){return}if(u.protocol!=="http:"&&u.protocol!=="https:")return;e.preventDefault();if(typeof W.__bpGo==="function"){try{W.__bpGo(u.href);return}catch(_){}}P.postMessage({__bp:"nav",url:u.href},"*")},true);})();<\/script>';
+  var HOOK = '<script>(function(){var W=window,P=W.parent;try{W.opener=null}catch(e){}try{Object.defineProperty(W,"top",{get:function(){return W},configurable:true})}catch(e){try{W.top=W}catch(e2){}}try{Object.defineProperty(W,"parent",{get:function(){return W},configurable:true})}catch(e){try{W.parent=W}catch(e2){}}try{Object.defineProperty(W,"frameElement",{get:function(){return null},configurable:true})}catch(e){}if(typeof W.__bpFetch==="function"){var OF=W.fetch?W.fetch.bind(W):null;W.fetch=function(input,init){try{var u=new URL(typeof input==="string"?input:(input&&input.url)||String(input),document.baseURI);if(u.protocol!=="http:"&&u.protocol!=="https:")return OF?OF(input,init):Promise.reject(new Error("bad url"));var o=init||{};var method=(o.method||(input&&input.method)||"GET").toUpperCase();var headers={};try{new Headers(o.headers||(input&&input.headers)||{}).forEach(function(v,k){headers[k]=v})}catch(e){}var body=o.body!=null?String(o.body):null;return W.__bpFetch(u.href,{method:method,headers:headers,body:body}).then(function(res){var hs=new Headers();res.headers.forEach(function(p){try{hs.append(p[0],p[1])}catch(e){}});var out=(method==="HEAD"||res.status===204||res.status===304)?null:res.body;var r=new Response(out,{status:res.status,statusText:res.statusText||"",headers:hs});try{Object.defineProperty(r,"url",{value:u.href})}catch(e){}return r;})}catch(e){return OF?OF(input,init):Promise.reject(e)}};function X(){this.readyState=0;this.status=0;this.statusText="";this.responseText="";this.response="";this.responseType="";this._h={};this._rh={};}X.prototype.open=function(m,u){this._m=m;this._u=u;this.readyState=1;};X.prototype.setRequestHeader=function(k,v){this._h[k]=v;};X.prototype.getAllResponseHeaders=function(){var s="";for(var k in this._rh)s+=k+": "+this._rh[k]+String.fromCharCode(13,10);return s;};X.prototype.getResponseHeader=function(k){return this._rh[String(k).toLowerCase()]||null;};X.prototype.addEventListener=function(t,f){this["on"+t]=f;};X.prototype.removeEventListener=function(){};X.prototype.abort=function(){};X.prototype.send=function(body){var x=this,u;try{u=new URL(x._u,document.baseURI)}catch(e){return}W.__bpFetch(u.href,{method:(x._m||"GET").toUpperCase(),headers:x._h,body:body!=null?String(body):null}).then(function(res){x.status=res.status;x.statusText=res.statusText||"";x._rh={};res.headers.forEach(function(p){x._rh[String(p[0]).toLowerCase()]=p[1]});var txt="";try{txt=new TextDecoder().decode(new Uint8Array(res.body))}catch(e){}x.responseText=txt;if(x.responseType==="arraybuffer")x.response=res.body;else if(x.responseType==="json"){try{x.response=JSON.parse(txt)}catch(e){x.response=null}}else if(x.responseType==="blob")x.response=new Blob([res.body]);else x.response=txt;x.readyState=4;try{if(typeof x.onreadystatechange==="function")x.onreadystatechange()}catch(e){}try{if(typeof x.onload==="function")x.onload()}catch(e){}},function(){x.readyState=4;try{if(typeof x.onerror==="function")x.onerror()}catch(e){}});};W.XMLHttpRequest=X;}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var u;try{u=new URL(a.href,document.baseURI)}catch(_){return}if(u.protocol!=="http:"&&u.protocol!=="https:")return;e.preventDefault();if(typeof W.__bpGo==="function"){try{W.__bpGo(u.href);return}catch(_){}}P.postMessage({__bp:"nav",url:u.href},"*")},true);})();<\/script>';
   function rewrite(html, base) {
     html = html.replace(/<meta[^>]+http-equiv=["']?content-security-policy["']?[^>]*>/gi, "");
     var baseTag = '<base href="' + escAttr(base) + '">' + HOOK;
@@ -126,9 +126,22 @@ button.on{background:#2a3550;border-color:#4a5f8f}
       return { ok: false, error: String(e) };
     }
   }
-  document.getElementById("go").onclick = function () { go(urlIn.value); };
-  urlIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(urlIn.value); } });
+  document.getElementById("go").onclick = function () { openTop(urlIn.value); };
+  urlIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); openTop(urlIn.value); } });
   srcBtn.onclick = function () { showSrc(!showingSrc); };
+  window.__bpFetch = async function (url, opts) {
+    var lc = await loadEngine();
+    lc.set_websocket(hostSel.value);
+    var o = opts || {};
+    var fo = { method: o.method || "GET", headers: o.headers || {} };
+    if (o.body != null) fo.body = o.body;
+    var r;
+    try { r = await lc.fetch(url, fo); } catch (e) { r = await lc.fetch(url); }
+    var buf = await r.arrayBuffer();
+    var hs = [];
+    r.headers.forEach(function (v, k) { hs.push([k, v]); });
+    return { status: r.status, statusText: r.statusText || "", headers: hs, body: buf };
+  };
   var topWin = null;
   function writeDoc(w, html) { w.document.open(); w.document.write(html); w.document.close(); }
   async function goTopWin(w, input) {
@@ -156,7 +169,7 @@ button.on{background:#2a3550;border-color:#4a5f8f}
     try { w = window.open("about:blank", "bptop"); } catch (e) {}
     if (!w) { status("Popup blocked. Allow pop-ups for this page, then try again.", true); return; }
     topWin = w; window.__bpTopWin = w;
-    try { w.__bpGo = function (u) { goTopWin(w, u); }; } catch (e) {}
+    try { w.__bpGo = function (u) { goTopWin(w, u); }; w.__bpFetch = window.__bpFetch; } catch (e) {}
     goTopWin(w, url);
   }
   window.__bpOpenTop = openTop;
