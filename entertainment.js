@@ -1790,6 +1790,7 @@ let files = [
   "clminishooters",
   "clminitooth",
   "clmiraginewar",
+  "clmiside",
   "clmisslecommand",
   "clmk4ampedup",
   "clmkmythologiesn64",
