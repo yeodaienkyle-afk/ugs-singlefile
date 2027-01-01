@@ -44,7 +44,7 @@ window.__ugsProxies = [
   {id:"tungtungtung", label:"Tung Tung Tung", note:"Opens Tung Tung Tung in a new tab.", url:"https://s3.amazonaws.com/leahh-5a8u/index.html"},
   {id:"fern", label:"Fern", note:"Opens Fern in a new tab.", url:"https://s3.amazonaws.com/deaganfern/index.html"},
   {id:"yukios", label:"YukiOS", note:"Opens YukiOS in a new tab.", url:"https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/YukiOsSingleHtml@main/yukios.svg"},
-  {id:"bloodproxy", label:"Blood Proxy", note:"Opens Blood Proxy in a new tab.", url:"https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@d35d5d9f197fd6ce2e752a73afab2e0a9697762c/UGS-Files/clbloodproxy.html"}
+  {id:"bloodproxy", label:"Blood Proxy", note:"Opens Blood Proxy in a new tab.", url:"https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/clbloodproxy.html"}
 ];
 (function () {
   var grid = document.getElementById("ugsGrid");
@@ -53,19 +53,54 @@ window.__ugsProxies = [
     return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  var UGS_RAW = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/UGS-Files/";
+  var UGS_CDN = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/";
+  function cacheBust() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function bootDoc(w, body) {
+    try {
+      w.document.open();
+      w.document.write('<!doctype html><html lang="en-us"><head><meta charset="utf-8"><title>Home</title>'
+        + '<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">'
+        + '<style>html,body{margin:0;height:100%;background:#0b0d12;color:#c7ccd8;font-family:system-ui,sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0d12}#bpmsg{padding:28px;font-size:14px}</style>'
+        + '</head><body>' + body + '</body></html>');
+      w.document.close();
+    } catch (e) {}
+  }
+  function launchOwn(w, file) {
+    bootDoc(w, '<div id="bpmsg">Loading…</div>');
+    var t = cacheBust();
+    var enc = file.split("/").map(encodeURIComponent).join("/");
+    var sources = [UGS_RAW + enc + "?t=" + t, UGS_CDN + enc + "?t=" + t];
+    var i = 0;
+    function next() {
+      if (i >= sources.length) {
+        bootDoc(w, '<div id="bpmsg">Couldn\'t load it from any source. Check your connection and try again.</div>');
+        return;
+      }
+      var src = sources[i++];
+      var ac = new AbortController();
+      var timer = setTimeout(function () { ac.abort(); }, 8000);
+      fetch(src, { signal: ac.signal, cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+      }).then(function (text) {
+        clearTimeout(timer);
+        var baseTag = '<base href="' + new URL(".", src).href.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
+        if (/<head\b[^>]*>/i.test(text)) text = text.replace(/<head\b[^>]*>/i, function (h) { return h + baseTag; });
+        else if (/<html\b[^>]*>/i.test(text)) text = text.replace(/<html\b[^>]*>/i, function (h) { return h + "<head>" + baseTag + "</head>"; });
+        else text = baseTag + text;
+        try { w.document.open(); w.document.write(text); w.document.close(); } catch (e) {}
+      }).catch(function () { clearTimeout(timer); next(); });
+    }
+    next();
+  }
   function launch(url) {
     var w = null;
     try { w = window.open("about:blank", "_blank"); } catch (e) {}
     if (!w) { location.href = url; return; }
-    var doc = '<!doctype html><html lang="en-us"><head><meta charset="utf-8"><title>Home</title>'
-      + '<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">'
-      + '<style>html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0d12}</style>'
-      + '</head><body><iframe src="' + esc(url) + '" allowfullscreen></iframe></body></html>';
-    try {
-      w.document.open();
-      w.document.write(doc);
-      w.document.close();
-    } catch (e) { try { w.location.href = url; } catch (e2) {} }
+    var m = /^https:\/\/cdn\.jsdelivr\.net\/gh\/yeodaienkyle-afk\/ugs-singlefile@[^\/]+\/UGS-Files\/([^?#]+)$/.exec(url);
+    if (m) { launchOwn(w, m[1]); return; }
+    bootDoc(w, '<iframe src="' + esc(url) + '" allowfullscreen></iframe>');
   }
 
   function pick(id) {
