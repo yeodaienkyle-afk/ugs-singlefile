@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home</title>
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d12;color:#e6e8ee;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#11141b;border-bottom:1px solid #1f2430;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em;color:#ff5a5a;font-size:13px;white-space:nowrap}
+select,input,button{font:inherit;color:#e6e8ee;background:#0e1117;border:1px solid #2a3140;border-radius:7px;padding:7px 9px}
+input#url{flex:1;min-width:200px}
+button{cursor:pointer;background:#1a2030}
+button:hover{background:#243049}
+button.go{background:#b3261e;border-color:#e04b41;color:#fff;font-weight:600}
+button.go:hover{background:#d2382e}
+button.on{background:#2a3550;border-color:#4a5f8f}
+#status{padding:6px 12px;font-size:12px;color:#8b93a7;border-bottom:1px solid #1f2430;min-height:30px;display:flex;align-items:center;gap:8px}
+#status.err{color:#ff8a80}
+#view{flex:1;position:relative;background:#fff;min-height:0}
+#frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#src{margin:0;padding:12px;overflow:auto;height:100%;white-space:pre-wrap;word-break:break-word;background:#0b0d12;color:#cfd6e6;display:none;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.credits{padding:6px 12px;font-size:11px;color:#6d768a;border-top:1px solid #1f2430;background:#11141b}
+.credits a{color:#8fb4ff;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">BLOOD PROXY</span>
+    <select id="host" title="Web socket"></select>
+    <input id="url" type="text" placeholder="https://example.com" spellcheck="false" autocomplete="off" autocapitalize="off">
+    <button class="go" id="go">Go</button>
+    <button id="srcbtn" title="Show the fetched source">Source</button>
+    <button id="openbtn" title="Open the fetched page in a new tab">Open</button>
+  </header>
+  <div id="status">Loading engine…</div>
+  <div id="view"><iframe id="frame" sandbox="allow-scripts allow-forms allow-popups allow-modals" referrerpolicy="no-referrer"></iframe><pre id="src"></pre></div>
+  <div class="credits">Web sockets: catclass @ catclass.net · <a href="https://cdn.jsdelivr.net/gh/lucideproxy/svg@latest/logo.svg#/" target="_blank" rel="noopener">lucide</a> · <a href="https://s3.amazonaws.com/leahh-5a8u/index.html" target="_blank" rel="noopener">tung tung tung</a> · engine: libcurl.js (libcurl in WebAssembly)</div>
+</div>
+<script>
+(function () {
+  var HOSTS = [
+    { name: "classroom.linuxoz.net (catclass)", url: "wss://classroom.linuxoz.net/api/" },
+    { name: "probuildingsupplies.com/w/ (catclass)", url: "wss://probuildingsupplies.com/w/" },
+    { name: "classroom.qjdy.net (catclass)", url: "wss://classroom.qjdy.net/api/" },
+    { name: "task4z.com (catclass)", url: "wss://task4z.com/api/" },
+    { name: "ns514995.ip-167-114-208.net (catclass)", url: "wss://ns514995.ip-167-114-208.net/api/" },
+    { name: "lucide (ns514995)", url: "wss://ns514995.ip-167-114-208.net/api/" },
+    { name: "bikesense.org/wisp/ (tung tung tung)", url: "wss://bikesense.org/wisp/" },
+    { name: "kidsprepglade.org/vv/ (tung tung tung)", url: "wss://kidsprepglade.org/vv/" },
+    { name: "kidsprepnest.org/vv/ (tung tung tung)", url: "wss://kidsprepnest.org/vv/" }
+  ];
+  var hostSel = document.getElementById("host"), urlIn = document.getElementById("url"), st = document.getElementById("status");
+  var frame = document.getElementById("frame"), srcPre = document.getElementById("src"), srcBtn = document.getElementById("srcbtn"), openBtn = document.getElementById("openbtn");
+  HOSTS.forEach(function (h) { var o = document.createElement("option"); o.value = h.url; o.textContent = h.name; hostSel.appendChild(o); });
+  function status(t, err) { st.textContent = t; st.className = err ? "err" : ""; }
+  function escAttr(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var engine = null;
+  function loadEngine() {
+    if (engine) return engine;
+    engine = new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = window.__BP_LIBCURL || "https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl_full.js";
+      s.onload = function () {
+        Promise.resolve(libcurl.load_wasm()).then(function () { res(libcurl); }, rej);
+      };
+      s.onerror = function () { rej(new Error("could not load libcurl.js")); };
+      document.head.appendChild(s);
+    });
+    return engine;
+  }
+  function normalize(input) {
+    var t = String(input || "").trim();
+    if (!t) return null;
+    if (/^https?:\/\//i.test(t)) return t;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?(\/|\?|#|$)/i.test(t) || /^localhost(?::\d+)?(\/|$)/i.test(t)) return "https://" + t;
+    return "https://duckduckgo.com/html/?q=" + encodeURIComponent(t);
+  }
+  var HOOK = '<script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var u;try{u=new URL(a.href,document.baseURI)}catch(_){return}if(u.protocol!=="http:"&&u.protocol!=="https:")return;e.preventDefault();parent.postMessage({__bp:"nav",url:u.href},"*")},true);})();<\/script>';
+  function rewrite(html, base) {
+    html = html.replace(/<meta[^>]+http-equiv=["']?content-security-policy["']?[^>]*>/gi, "");
+    var baseTag = '<base href="' + escAttr(base) + '">' + HOOK;
+    if (/<base\b[^>]*>/i.test(html)) html = html.replace(/<base\b[^>]*>/i, baseTag);
+    else if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + baseTag; });
+    else if (/<html[^>]*>/i.test(html)) html = html.replace(/<html[^>]*>/i, function (m) { return m + "<head>" + baseTag + "</head>"; });
+    else html = baseTag + html;
+    return html;
+  }
+  var lastRaw = "", lastUrl = "", showingSrc = false;
+  function showSrc(on) {
+    showingSrc = on;
+    srcPre.style.display = on ? "block" : "none";
+    frame.style.display = on ? "none" : "block";
+    srcBtn.className = on ? "on" : "";
+    if (on) srcPre.textContent = lastRaw;
+  }
+  async function go(input) {
+    var url = normalize(input);
+    if (!url) { status("Type a URL first.", true); return { ok: false }; }
+    urlIn.value = url;
+    status("Connecting to " + hostSel.options[hostSel.selectedIndex].textContent + " …");
+    var lc;
+    try { lc = await loadEngine(); } catch (e) { status("Engine failed: " + e.message, true); return { ok: false, error: String(e) }; }
+    try {
+      lc.set_websocket(hostSel.value);
+      status("Fetching " + url + " …");
+      var r = await lc.fetch(url);
+      var type = (r.headers.get("content-type") || "").toLowerCase();
+      var text = await r.text();
+      lastRaw = text; lastUrl = url;
+      status("HTTP " + r.status + " · " + (type || "unknown type") + " · " + text.length + " bytes");
+      if (/html|xml/.test(type) || (!type && /^\s*</.test(text))) {
+        frame.srcdoc = rewrite(text, url);
+        showSrc(false);
+      } else {
+        showSrc(true);
+      }
+      return { ok: r.ok, status: r.status, type: type, len: text.length };
+    } catch (e) {
+      status("Failed: " + (e && e.message ? e.message : e), true);
+      return { ok: false, error: String(e) };
+    }
+  }
+  document.getElementById("go").onclick = function () { go(urlIn.value); };
+  urlIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(urlIn.value); } });
+  srcBtn.onclick = function () { showSrc(!showingSrc); };
+  openBtn.onclick = function () {
+    if (!lastRaw) return;
+    var blob = new Blob([rewrite(lastRaw, lastUrl)], { type: "text/html" });
+    window.open(URL.createObjectURL(blob), "_blank", "noopener");
+  };
+  hostSel.onchange = function () { status("Web socket: " + hostSel.options[hostSel.selectedIndex].textContent); };
+  window.addEventListener("message", function (e) { if (e.data && e.data.__bp === "nav" && typeof e.data.url === "string") go(e.data.url); });
+  window.__bpGo = go;
+  window.__bpReady = loadEngine().then(function (lc) { status("Engine ready. Pick a web socket, type a URL and press Go."); return lc; }, function (e) { status("Engine failed: " + (e && e.message ? e.message : e), true); throw e; });
+})();
+</script>
+</body>
+</html>
