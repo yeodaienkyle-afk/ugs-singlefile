@@ -54,6 +54,9 @@
           }).then(function (instance) {
             window.unityInstance = instance;
             if (loading) { loading.style.display = "none"; }
+          }).catch(function (err) {
+            console.error(err);
+            if (loading) { loading.textContent = "MiSide could not start: " + err; }
           });
         } catch (e) {
           console.error(e);
