@@ -12,21 +12,22 @@
     <script>
     /* Kirby ~ Soft & Wet is served from cdn.jsdelivr.net as 11 parts because the
        data file is 192 MB and jsdelivr refuses single files over 20 MB. The parts
-       are fetched here, joined into one blob, and any request for game.unx is
-       answered from that blob. */
+       are fetched here, joined into one blob, and runner.js is only started once
+       that blob exists, so every request for game.unx is answered synchronously. */
     (function () {
       var BASE = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/kirby-soft-and-wet@3c3356d31f9e86660c4386cfd9a8c42001f05917/";
       var PARTS = 11;
       var origFetch = window.fetch ? window.fetch.bind(window) : null;
       var got = new Array(PARTS), left = PARTS;
+      function tick() {
+        try {
+          var t = document.getElementById("status");
+          if (t) { t.textContent = "Downloading... (" + (PARTS - left) + "/" + PARTS + ")"; }
+        } catch (e) {}
+      }
+      function isUnx(u) { u = String(u || ""); return u.indexOf("game.unx") !== -1 && u.indexOf("game.unx.part") === -1; }
       var ready = new Promise(function (resolve, reject) {
         if (!origFetch) { reject(new Error("fetch unavailable")); return; }
-        function tick() {
-          try {
-            var t = document.getElementById("status");
-            if (t) { t.textContent = "Downloading... (" + (PARTS - left) + "/" + PARTS + ")"; }
-          } catch (e) {}
-        }
         for (var i = 0; i < PARTS; i++) {
           (function (idx) {
             origFetch(BASE + "game.unx.part" + (idx + 1)).then(function (r) {
@@ -42,38 +43,33 @@
           })(i);
         }
       });
-      ready.catch(function (e) { console.error("kirby parts failed", e); });
       window.__kirbyReady = ready;
-      function isUnx(u) { u = String(u || ""); return u.indexOf("game.unx") !== -1 && u.indexOf("game.unx.part") === -1; }
+      window.__kirbyUnxUrl = null;
       if (origFetch) {
         window.fetch = function (input, init) {
           var url = (typeof input === "string") ? input : (input && input.url) || "";
-          if (isUnx(url)) {
-            return ready.then(function (u) {
-              var arg = (typeof input === "string") ? u : new Request(u, input);
-              return origFetch(arg, init);
-            });
+          if (isUnx(url) && window.__kirbyUnxUrl) {
+            var arg = (typeof input === "string") ? window.__kirbyUnxUrl : new Request(window.__kirbyUnxUrl, input);
+            return origFetch(arg, init);
           }
           return origFetch(input, init);
         };
       }
-      var XO = XMLHttpRequest.prototype.open, XS = XMLHttpRequest.prototype.send;
+      var XO = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function (m, u) {
-        this.__kArgs = arguments;
-        if (isUnx(u)) { this.__kUnx = true; return; }
+        if (isUnx(u) && window.__kirbyUnxUrl) { arguments[1] = window.__kirbyUnxUrl; }
         return XO.apply(this, arguments);
       };
-      XMLHttpRequest.prototype.send = function (body) {
-        if (this.__kUnx) {
-          var x = this, a = this.__kArgs;
-          ready.then(function (u) {
-            XO.apply(x, [a[0], u, a[2] === undefined ? true : a[2]]);
-            XS.call(x, body);
-          }).catch(function (e) { console.error("kirby unx ready failed", e); });
-          return;
-        }
-        return XS.call(this, body);
-      };
+      ready.then(function (u) {
+        window.__kirbyUnxUrl = u;
+        var s = document.createElement("script");
+        s.type = "text/javascript";
+        s.src = "runner.js";
+        document.body.appendChild(s);
+      }).catch(function (e) {
+        console.error("kirby parts failed", e);
+        try { var t = document.getElementById("status"); if (t) t.textContent = "Could not load the game files. Check your connection and reload."; } catch (e2) {}
+      });
     })();
     </script>
 
@@ -1615,7 +1611,7 @@
         wallpaper_update_config(JSON.stringify(wallpaperConfig));
       }
     </script>
-    <script async type="text/javascript" src="runner.js"></script>
+    
 
     <!-- Custom BodyEnd code is injected here -->
     
