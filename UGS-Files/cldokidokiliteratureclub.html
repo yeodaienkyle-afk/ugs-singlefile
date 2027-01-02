@@ -546,16 +546,37 @@
                 var element = document.getElementById("canvas");
                 element.classList.remove("hidden");
 
-                var scriptPre = document.createElement("script");
-                scriptPre.src = "renpy-pre.js";
+                function go() {
+                    var scriptPre = document.createElement("script");
+                    scriptPre.src = "renpy-pre.js";
 
-                var scriptMain = document.createElement("script");
-                scriptMain.src = "renpy.js";
-                scriptMain.async = true;
+                    var scriptMain = document.createElement("script");
+                    scriptMain.src = "renpy.js";
+                    scriptMain.async = true;
 
-                scriptPre.onload = function () { window.onSavegamesImport = window.__ugsImportSaves; };
-                document.body.appendChild(scriptPre);
-                document.body.appendChild(scriptMain);
+                    scriptPre.onload = function () { window.onSavegamesImport = window.__ugsImportSaves; };
+                    document.body.appendChild(scriptPre);
+                    document.body.appendChild(scriptMain);
+                }
+
+                // v28-expansion only: also run the shared horror filter (scary pictures and sounds swapped for harmless ones).
+                // The other versions, including the unedited original, are left exactly as they are.
+                if (window.__ugsVersion === "v28") {
+                    fetch("https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ddlc-clean/ugs_clean.rpy")
+                        .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.arrayBuffer(); })
+                        .then(function (buf) {
+                            var clean = new Uint8Array(buf);
+                            window.Module = window.Module || {};
+                            window.Module.preRun = (window.Module.preRun || []).concat([function () {
+                                FS.mkdirTree("/game");
+                                FS.writeFile("/game/ugs_clean.rpy", clean);
+                            }]);
+                        })
+                        .catch(function () {})
+                        .then(go);
+                } else {
+                    go();
+                }
             }
 
             function ugsLoadParts(v, done) {
