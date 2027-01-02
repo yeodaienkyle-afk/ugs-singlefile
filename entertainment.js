@@ -119,6 +119,7 @@ let files = [
   "clmajorasmaskredux",
   "clmajorasmaskus",
   "clpapermarioblackpit",
+  "clpersona3portable",
   "clpilotwings64",
   "clsonicinsm64plus",
   "cltetris64",
