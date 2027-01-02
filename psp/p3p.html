@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="https://ssl.gstatic.com/classroom/favicon.png">
+<title>Home</title>
+<script src="coi-serviceworker.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:system-ui,Arial,sans-serif}
+#load{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 16px;box-sizing:border-box}
+#load h1{margin:0;font-size:26px;color:#fff}
+#load p{margin:0;max-width:34em;color:#9aa;font-size:14px;line-height:1.5}
+#game{width:100%;height:100%;display:none}
+</style>
+</head>
+<body>
+<div id="load"><h1>Persona 3 Portable</h1><p id="status">Loading: 0/57</p></div>
+<div id="game"></div>
+<script>
+(function () {
+	var status = document.getElementById("status");
+	if (!window.crossOriginIsolated) {
+		status.textContent = "Setting things up\u2026 the page reloads once.";
+		return;
+	}
+	if (!window.WebGL2RenderingContext) {
+		status.textContent = "This browser does not support WebGL 2, which PSP needs.";
+		return;
+	}
+	var BASE = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/p3p@5223f089a598493f4aa1131ad1e21417aaf7af7f/p3p.zip";
+	var PARTS = 57;
+	var buffers = [];
+	function next(i) {
+		if (i > PARTS) { done(); return; }
+		status.textContent = "Loading: " + (i - 1) + "/" + PARTS;
+		fetch(BASE + ".part" + i).then(function (r) {
+			if (!r.ok) throw new Error("part " + i + " HTTP " + r.status);
+			return r.arrayBuffer();
+		}).then(function (b) {
+			buffers.push(b);
+			next(i + 1);
+		}).catch(function (e) {
+			status.textContent = "Could not load part " + i + ". Check your connection and reload.";
+			console.error(e);
+		});
+	}
+	function done() {
+		status.textContent = "Starting\u2026";
+		var blob = new Blob(buffers, { type: "application/zip" });
+		var url = URL.createObjectURL(blob);
+		document.getElementById("load").style.display = "none";
+		document.getElementById("game").style.display = "block";
+		window.EJS_player = "#game";
+		window.EJS_core = "psp";
+		window.EJS_gameName = "Persona 3 Portable";
+		window.EJS_gameUrl = url;
+		window.EJS_pathtodata = "data/";
+		window.EJS_startOnLoaded = true;
+		window.EJS_language = "en-US";
+		window.EJS_threads = true;
+		window.EJS_defaultOptions = { vsync: "disabled" };
+		var s = document.createElement("script");
+		s.src = "data/loader.js";
+		document.body.appendChild(s);
+	}
+	next(1);
+})();
+</script>
+</body>
+</html>
