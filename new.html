@@ -661,17 +661,21 @@ var UG = (function () {
     // jsDelivr has been refusing cache misses on this repo (package size), so a
     // cover that fails there is retried once against raw.githubusercontent.
     var RAW_THUMBS = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ugs-thumbnails/";
-    function thumbUrl(n, alt) {
-        var f = encodeURIComponent(thumbName(n)) + ".jpg";
-        return alt ? RAW_THUMBS + f : THUMB_BASE + f + "?v=10";
+    // a cover can be jpg, png, webp, gif or jpeg: try each format on jsDelivr,
+    // then the same list on raw.githubusercontent
+    var THUMB_EXT = ["jpg", "png", "webp", "gif", "jpeg"];
+    function thumbUrl(n, ext, alt) {
+        var f = encodeURIComponent(thumbName(n)) + "." + ext;
+        return alt ? RAW_THUMBS + f : THUMB_BASE + f + "?v=11";
     }
     function wireThumb(img, n) {
+        var step = 0, total = THUMB_EXT.length * 2;
         img.addEventListener("error", function () {
-            if (this.dataset && this.dataset.alt) { try { this.remove(); } catch (e) {} return; }
-            try { this.dataset.alt = "1"; } catch (e) {}
-            this.src = thumbUrl(n, true);
+            step++;
+            if (step >= total) { try { this.remove(); } catch (e) {} return; }
+            this.src = thumbUrl(n, THUMB_EXT[step % THUMB_EXT.length], step >= THUMB_EXT.length);
         });
-        img.src = thumbUrl(n, false);
+        img.src = thumbUrl(n, THUMB_EXT[0], false);
     }
     function thumbName(n) {
         var s = String(n);
