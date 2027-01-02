@@ -663,7 +663,7 @@ var UG = (function () {
     var RAW_THUMBS = "https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/ugs-thumbnails/";
     function thumbUrl(n, alt) {
         var f = encodeURIComponent(thumbName(n)) + ".jpg";
-        return alt ? RAW_THUMBS + f : THUMB_BASE + f + "?v=9";
+        return alt ? RAW_THUMBS + f : THUMB_BASE + f + "?v=10";
     }
     function wireThumb(img, n) {
         img.addEventListener("error", function () {
@@ -673,7 +673,14 @@ var UG = (function () {
         });
         img.src = thumbUrl(n, false);
     }
-    function thumbName(n) { var s = String(n); var i = s.toLowerCase().indexOf(" (maintenance)"); return i >= 0 ? s.slice(0, i) : s; }
+    function thumbName(n) {
+        var s = String(n);
+        // cards can be renamed for display ("x (hacked)", "cllinux (terminal)", "... (dokidokiliteratureclub)"); covers are stored under the game id
+        s = s.replace(/ \((maintenance|terminal|dokidokiliteratureclub)\)/gi, "");
+        var m = s.match(/^(.*) \(hacked\)$/);
+        if (m) { s = m[1] + "hacked"; if (s === "clragdollarchershacked") s = "ragdollarchershacked"; }
+        return s;
+    }
     function nextHue() { hue = (hue + 7) % 360; return hue; }
     function buildCard(btn) {
         if (btn.getAttribute("data-carded")) return;
