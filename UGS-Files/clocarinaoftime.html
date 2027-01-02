@@ -115,14 +115,14 @@ if(md.enumerateDevices)md.enumerateDevices=function(){return Promise.resolve([])
           EJS_gameName = window.gameconfig.name;
           EJS_color = "#0064ff";
           EJS_startOnLoaded = true;
-          EJS_pathtodata = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/emu@master/";
+          EJS_pathtodata = "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/emu@7bf5cbb0b94866568d2aaa1fd42ebb5acd517e0d/";
           EJS_gameUrl = gameUrl;
           EJS_defaultOptions = {
             vsync: "disabled",
           };
           const script = document.createElement("script");
           script.src =
-            "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/emu@master/loader.js";
+            "https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/emu@7bf5cbb0b94866568d2aaa1fd42ebb5acd517e0d/loader.js";
           document.body.appendChild(script);
         })
         .catch((error) => {
