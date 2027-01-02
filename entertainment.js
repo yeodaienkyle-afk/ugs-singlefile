@@ -3592,7 +3592,7 @@ const lower = file.toLowerCase();
           const sources = [
             `https://raw.githubusercontent.com/yeodaienkyle-afk/ugs-singlefile/main/UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@main/UGS-Files/${encoded}?t=${cacheBust}`,
-            `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@54c50612762098c4dd1d0a24bfc3967a969624f8/UGS-Files/${encoded}?t=${cacheBust}`,
+            `https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ugs-singlefile@e7335751a88740dc2d471df9c7f013b6bd089d60/UGS-Files/${encoded}?t=${cacheBust}`,
             `https://cdn.jsdelivr.net/gh/lipama/ugs-singlefile/UGS-Files/${encoded}?t=${cacheBust}`,
           ];
 
